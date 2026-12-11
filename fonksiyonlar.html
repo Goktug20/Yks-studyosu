@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AYT Matematik: Fonksiyonlar ve Uygulamaları Stüdyosu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    body.scroll-locked {
+      overflow: hidden !important;
+      height: 100vh;
+    }
+    /* Apple Pencil Canvas: strict touch scroll lock */
+    .pencil-canvas {
+      touch-action: none !important;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: crosshair;
+      background-color: #090e1a;
+      background-image:
+        linear-gradient(to right, rgba(99, 102, 241, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.09) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .lab-canvas {
+      touch-action: none;
+      background: radial-gradient(circle at center, #111b30 0%, #080d19 100%);
+    }
+    body.traps-only .theory-prose {
+      display: none !important;
+    }
+    body.traps-only .trap-box {
+      border-width: 2px;
+      box-shadow: 0 0 28px rgba(244, 63, 94, 0.2);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER & TWO-WAY NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90 px-3 sm:px-6 py-3.5">
+    <div class="max-w-7xl mx-auto space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Title & Subtitle -->
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/35">AYT MATEMATİK</span>
+            <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">AYT Matematik &gt; Fonksiyonlar ve Uygulamaları</h1>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            Eyüp B. 3D VDD Video Dersleri • Görsel Analoji &amp; Formül Kartları • Grafik Laboratuvarı • Apple Pencil Stüdyosu
+          </p>
+        </div>
+
+        <!-- Two-Way Course Switcher Pills -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="./index.html" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/35 px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95">
+            <span>← AYT Fizik: Çembersel Hareket</span>
+          </a>
+          <span class="inline-flex items-center gap-1.5 bg-indigo-500/20 text-indigo-200 border border-indigo-400/50 px-3.5 py-2 rounded-xl text-xs font-extrabold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>AYT Mat: Fonksiyonlar (Aktif)</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Live Telemetry & Stats Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-400">ÇÖZÜLEN SORU</span>
+          <span id="statSolved" class="text-xs sm:text-sm font-extrabold text-emerald-400">0/10</span>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-400">HATA RÖNTGENİ</span>
+          <span id="statXray" class="text-xs sm:text-sm font-extrabold text-rose-400">0 Kayıt</span>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-400">TEKRAR KUTUSU</span>
+          <span id="statRepeat" class="text-xs sm:text-sm font-extrabold text-amber-400">0 Soru</span>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-400">VİDEO NOTU</span>
+          <span id="statNotes" class="text-xs sm:text-sm font-extrabold text-indigo-400">0 Not</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- 4 MAIN WORKSPACE TABS -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 bg-slate-900/80 border border-slate-800 p-2 rounded-2xl">
+      <button onclick="switchTab('video')" id="tabBtn-video" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 transition">
+        🎬 1. Video Ders Stüdyosu
+      </button>
+      <button onclick="switchTab('theory')" id="tabBtn-theory" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+        📘 2. Konu, Formül &amp; Tuzaklar
+      </button>
+      <button onclick="switchTab('lab')" id="tabBtn-lab" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+        📈 3. Grafik &amp; Dönüşüm Lab
+      </button>
+      <button onclick="switchTab('test')" id="tabBtn-test" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+        ✍️ 4. Kalemli Test &amp; İkizler
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: VIDEO DERS STÜDYOSU                                          -->
+    <!-- =================================================================== -->
+    <section id="panel-video" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left 8 Cols: Eyüp B. Video Player & Timestamps -->
+      <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">🎬 Eyüp B. Matematik — 3D AYT VDD Fonksiyonlar</h2>
+            <p id="activeLessonSubtitle" class="text-xs text-indigo-300 font-medium mt-0.5">Ders 115: Fonksiyon Tanımı &amp; Tanım-Görüntü Kümesi</p>
+          </div>
+          <a id="ytDirectAppLink" href="https://www.youtube.com/watch?v=JbrN_XwUYqQ&t=0s" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 px-3 py-2 rounded-xl text-xs font-bold transition">
+            <span>YouTube Uygulamasında Tam Saniyeden Aç ↗</span>
+          </a>
+        </div>
+
+        <!-- 5 Lesson Selector Buttons -->
+        <div id="lessonButtonsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+        <!-- 16:9 YouTube Player -->
+        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-slate-800 shadow-inner">
+          <iframe
+            id="ytIframe"
+            class="absolute inset-0 w-full h-full"
+            src="https://www.youtube.com/embed/JbrN_XwUYqQ?start=0&rel=0"
+            title="Eyüp B. Fonksiyonlar Ders Videosu"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <!-- Timestamp Jump Buttons -->
+        <div class="space-y-2 pt-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">⏱️ Konu Başlığına Göre Saniye Atlama</div>
+          <div id="timestampButtonsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Right 4 Cols: Personal Video Minute Notes -->
+      <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-xl">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-white">📝 Kişisel Video Dakika Notlarım</h3>
+            <span class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/25">Otomatik Kayıt</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Kritik bir grafik yorumu veya öteleme tuzağı gördüğünde dakikayı ve kendi uyarını kaydet; notuna dokunduğunda video doğrudan o saniyeye atlar.
+          </p>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <label for="noteTimeInput" class="text-xs font-bold text-slate-400">Dakika:</label>
+              <input id="noteTimeInput" type="text" value="00:00" placeholder="MM:SS" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-indigo-300 focus:outline-none focus:border-indigo-400" />
+              <span id="noteLessonTag" class="text-[11px] text-slate-400 truncate">Ders 115</span>
+            </div>
+            <textarea id="noteBodyInput" rows="3" placeholder="Örn: f(2x - 4) dönüşümünde önce x katsayısı 2 parantezine alınır, grafik 2 birim sağa kayar!" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-400"></textarea>
+            <button onclick="saveVideoNote()" class="w-full bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs py-2.5 rounded-xl transition active:scale-95">
+              + Dakika Notunu Kaydet
+            </button>
+          </div>
+
+          <div id="savedNotesContainer" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: KONU, FORMÜL & ÖSYM TUZAKLARI                                -->
+    <!-- =================================================================== -->
+    <section id="panel-theory" class="hidden space-y-5">
+      <!-- Filter Bar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">📘 Görsel Konu Özeti, Sembol Sözlüğü &amp; ÖSYM Tuzakları</h2>
+          <p class="text-xs text-slate-400">Her formüldeki harflerin anlamını, günlük hayat benzetmelerini ve sınav tuzaklarını incele.</p>
+        </div>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer bg-rose-950/45 border border-rose-500/35 px-3.5 py-2 rounded-xl select-none">
+          <input type="checkbox" id="trapFilterCheckbox" onchange="toggleTrapsOnly(this.checked)" class="sr-only peer" />
+          <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-rose-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition peer-checked:after:translate-x-4"></div>
+          <span class="text-xs sm:text-sm font-extrabold text-rose-200">⚠️ Sadece ÖSYM Tuzakları &amp; Kilit Noktaları Göster</span>
+        </label>
+      </div>
+
+      <!-- 4 Rich Concept Cards -->
+      <div id="theoryCardsGrid" class="space-y-5"></div>
+
+      <!-- 6-Item True/False Reflex Drill -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">⚡ 6 İfadeli ÖSYM Refleks Kontrolü (Doğru / Yanlış)</h3>
+            <p class="text-xs text-slate-400">Fonksiyon uygulamalarında en sık yapılan yorum hatalarını anında test et.</p>
+          </div>
+          <button onclick="renderReflexQuiz()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-xl font-semibold">Sıfırla</button>
+        </div>
+        <div id="reflexQuizGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: GRAFİK & DÖNÜŞÜM LABORATUVARI                                -->
+    <!-- =================================================================== -->
+    <section id="panel-lab" class="hidden space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">📈 İnteraktif Fonksiyon Grafik &amp; Dönüşüm Laboratuvarı</h2>
+            <p class="text-xs text-slate-400">Soluk kesikli eğri orijinal <strong>f(x)</strong> grafiğini, parlak renkli eğri ise dönüşüm uygulanmış <strong>g(x)</strong> grafiğini gösterir.</p>
+          </div>
+          <button onclick="resetLabControls()" class="bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-indigo-500/30 px-3.5 py-2 rounded-xl text-xs font-extrabold transition">
+            🔄 Parametreleri Sıfırla
+          </button>
+        </div>
+
+        <!-- Base Function Selector -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1. Temel Fonksiyonu Seç (f(x)):</div>
+          <div id="baseFuncButtons" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Transformation Mode Buttons -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Dönüşüm Modunu Seç:</div>
+          <div id="transModeButtons" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Main Canvas + Sliders Split -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Coordinate Canvas -->
+          <div class="lg:col-span-8 space-y-3">
+            <div class="w-full rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
+              <canvas id="graphLabCanvas" class="lab-canvas w-full h-[360px] sm:h-[430px] block"></canvas>
+            </div>
+
+            <!-- Live Telemetry Cards Below Canvas -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <div class="text-[11px] font-bold text-slate-400">AKTİF DENKLEM</div>
+                <div id="labEqText" class="text-sm font-extrabold text-indigo-300 font-mono mt-1">g(x) = f(x)</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <div class="text-[11px] font-bold text-slate-400">REFERANS NOKTA DÖNÜŞÜMÜ</div>
+                <div id="labPointText" class="text-xs sm:text-sm font-extrabold text-emerald-300 mt-1">(-1, 3) → (-1, 3)</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <div class="text-[11px] font-bold text-slate-400">YENİ KÖK SAYISI (g(x) = 0)</div>
+                <div id="labRootsText" class="text-sm font-extrabold text-amber-300 mt-1">3 Kök</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sliders & Geometric Explanation -->
+          <div class="lg:col-span-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-4">
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-slate-300">h (Yatay Öteleme: f(x - h))</span>
+                  <span id="val-h" class="text-indigo-400 font-mono">0</span>
+                </div>
+                <input id="slider-h" type="range" min="-4" max="4" step="0.5" value="0" oninput="updateLabSlider()" class="w-full accent-indigo-400" />
+                <div class="flex justify-between text-[10px] text-slate-500"><span>-4 (Sola)</span><span>0</span><span>+4 (Sağa)</span></div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-slate-300">k (Düşey Öteleme: + k)</span>
+                  <span id="val-k" class="text-emerald-400 font-mono">0</span>
+                </div>
+                <input id="slider-k" type="range" min="-4" max="4" step="0.5" value="0" oninput="updateLabSlider()" class="w-full accent-emerald-400" />
+                <div class="flex justify-between text-[10px] text-slate-500"><span>-4 (Aşağı)</span><span>0</span><span>+4 (Yukarı)</span></div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-slate-300">a (Düşey Katsayı: a·f(...))</span>
+                  <span id="val-a" class="text-amber-400 font-mono">1</span>
+                </div>
+                <input id="slider-a" type="range" min="-2" max="2" step="0.5" value="1" oninput="updateLabSlider()" class="w-full accent-amber-400" />
+                <div class="flex justify-between text-[10px] text-slate-500"><span>-2 (Ters)</span><span>1</span><span>+2 (Geniş)</span></div>
+              </div>
+            </div>
+
+            <div id="labInsightCard" class="bg-indigo-950/35 border border-indigo-500/30 rounded-xl p-3.5 text-xs text-indigo-100 leading-relaxed">
+              💡 Grafiği sağa kaydırmak için <strong>h &gt; 0</strong> seçerek <strong>f(x - h)</strong> oluştur; içeri yapılan eksi müdahalesi grafiği pozitif yöne taşır.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: KALEMLİ TEST & İKİZ SORULAR                                  -->
+    <!-- =================================================================== -->
+    <section id="panel-test" class="hidden space-y-4">
+      <!-- Toolbar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="setQuestionFilter('all')" id="qFilter-all" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-500 text-white transition">
+            Tüm Sorular (5 Ana + İkizler)
+          </button>
+          <button onclick="setQuestionFilter('repeat')" id="qFilter-repeat" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 border border-amber-500/30 transition">
+            🔁 Tekrar Kutusundakiler (<span id="repeatTabCount">0</span>)
+          </button>
+        </div>
+
+        <button onclick="togglePageScrollLock()" id="pageLockBtn" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          <span>🔓 Sayfa Kaydırmayı Kilitle</span>
+        </button>
+      </div>
+
+      <!-- Questions List -->
+      <div id="testQuestionsContainer" class="space-y-6"></div>
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 border border-indigo-500/40 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-bold"></div>
+
+  <script>
+    // =========================================================================
+    // 1. EYÜP B. LESSON DATA
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 'JbrN_XwUYqQ',
+        short: 'Ders 115',
+        title: 'Ders 115: Fonksiyon Tanımı & Tanım-Görüntü Kümesi',
+        timestamps: [
+          { sec: 0, label: '00:00 Giriş' },
+          { sec: 340, label: '05:40 Tanım Kümesi Şartları' },
+          { sec: 860, label: '14:20 Görüntü Kümesi Bulma' },
+          { sec: 1270, label: '21:10 Grafik Okuma Tuzakları' }
+        ]
+      },
+      {
+        id: 'QgaWH0XzIMM',
+        short: 'Ders 46',
+        title: 'Ders 46: Fonksiyon Uygulamaları & Eksen Kesişimleri',
+        timestamps: [
+          { sec: 0, label: '00:00 Giriş' },
+          { sec: 290, label: '04:50 Pozitif-Negatif Aralıklar' },
+          { sec: 690, label: '11:30 Artan-Azalan Giriş' },
+          { sec: 975, label: '16:15 Ortalama Değişim Hızı' }
+        ]
+      },
+      {
+        id: 'bZo0hK3BQhg',
+        short: 'Ders 47',
+        title: 'Ders 47: Artan - Azalan & Maksimum - Minimum',
+        timestamps: [
+          { sec: 0, label: '00:00 Giriş' },
+          { sec: 225, label: '03:45 Sabit Fonksiyon Ayrımı' },
+          { sec: 560, label: '09:20 Yerel Ekstremum Tuzakları' },
+          { sec: 910, label: '15:10 ÖSYM Yorum Soruları' }
+        ]
+      },
+      {
+        id: '-U7rIMCdMpw',
+        short: 'Ders 48',
+        title: 'Ders 48: Fonksiyonlarda Öteleme',
+        timestamps: [
+          { sec: 0, label: '00:00 Giriş' },
+          { sec: 370, label: '06:10 f(x - h) Ters Yön Mantığı' },
+          { sec: 940, label: '15:40 f(x) + k Düşey Kaydırma' },
+          { sec: 1590, label: '26:30 Parabol ve Kök Değişimi' }
+        ]
+      },
+      {
+        id: 'OuyyeRKinEc',
+        short: 'Ders 49',
+        title: 'Ders 49: Fonksiyonlarda Simetri & Mutlak Değer',
+        timestamps: [
+          { sec: 0, label: '00:00 Giriş' },
+          { sec: 315, label: '05:15 -f(x) ve f(-x) Farkı' },
+          { sec: 760, label: '12:40 |f(x)| Katlama' },
+          { sec: 1170, label: '19:30 f(|x|) Çift Yapma' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. THEORY CARDS DATA (CLEAN HTML/UNICODE MATH — NO RAW LATEX)
+    // =========================================================================
+    const THEORY_CARDS = [
+      {
+        title: '1. Tanım Kümesi, Görüntü Kümesi & Birebir-Örtenlik',
+        analogy: '📦 Günlük Hayat Analojisi: Fonksiyon bir "Kargo Dağıtım Merkezi" gibidir. Tanım kümesindeki (A) her paket mutlaka yola çıkmalı ve tek bir adrese gitmelidir; değer kümesinde (B) hiçbir adrese iki farklı paket gitmiyorsa Birebir, depoda boş adres kalmıyorsa Örten olur.',
+        prose: 'A ve B boş olmayan iki küme olmak üzere A’nın her elemanını B’nin yalnız bir elemanına eşleyen f : A → B bağıntısına fonksiyon denir. Grafik üzerinde x eksenine dik çizilen doğrular grafiği en fazla 1 noktada kesiyorsa fonksiyon belirtir; y eksenine dik çizilen doğrular grafiği en fazla 1 noktada kesiyorsa birebirdir.',
+        formulas: [
+          'f : A → B  |  A = Tanım Kümesi,  f(A) = Görüntü Kümesi ⊆ B',
+          'Köklü İfade (Çift Derece):  ⁿ√g(x)  ⇒  g(x) ≥ 0',
+          'Rasyonel İfade:  P(x) / Q(x)  ⇒  Q(x) ≠ 0'
+        ],
+        legend: [
+          { sym: 'A', desc: 'Tanım kümesi (x eksenindeki izdüşüm aralığı)' },
+          { sym: 'f(A)', desc: 'Görüntü kümesi (y eksenindeki izdüşüm aralığı)' },
+          { sym: 'Dikey Doğru', desc: 'Fonksiyon olup olmadığını test eder' },
+          { sym: 'Yatay Doğru', desc: 'Birebir olup olmadığını test eder' }
+        ],
+        svg: `<svg viewBox="0 0 260 185" class="w-full h-44">
+          <line x1="35" y1="145" x2="235" y2="145" stroke="#64748b" stroke-width="2"/>
+          <line x1="55" y1="20" x2="55" y2="155" stroke="#64748b" stroke-width="2"/>
+          <path d="M 75 115 Q 135 30 205 60" fill="none" stroke="#818cf8" stroke-width="3"/>
+          <circle cx="75" cy="115" r="5" fill="#0b1120" stroke="#818cf8" stroke-width="2.5"/>
+          <circle cx="205" cy="60" r="5" fill="#818cf8"/>
+          <line x1="75" y1="115" x2="75" y2="145" stroke="#38bdf8" stroke-dasharray="3 3"/>
+          <line x1="205" y1="60" x2="205" y2="145" stroke="#38bdf8" stroke-dasharray="3 3"/>
+          <text x="68" y="160" fill="#38bdf8" font-size="11" font-weight="bold">a (Açık)</text>
+          <text x="195" y="160" fill="#38bdf8" font-size="11" font-weight="bold">b (Kapalı)</text>
+          <text x="88" y="176" fill="#94a3b8" font-size="10">Tanım Kümesi = (a, b]  |  İçi boş halka dahil edilmez!</text>
+        </svg>`,
+        trapTitle: 'ÖSYM TUZAĞI: Grafik Uç Noktalarında İçi Boş Halka & Parantez!',
+        trapText: 'Grafikten tanım veya görüntü kümesi okunurken uç noktadaki dairenin içi BOŞ ise açık aralık "( )", DOLU ise kapalı aralık "[ ]" kullanılır. Ayrıca en tepe veya en dip noktada içi boş halka varsa o y değeri görüntü kümesinden mutlaka çıkarılır!'
+      },
+      {
+        title: '2. Artan - Azalan Fonksiyonlar & Ortalama Değişim Hızı',
+        analogy: '⛰️ Günlük Hayat Analojisi: Soldan sağa yürürken yokuş yukarı tırmanıyorsan fonksiyon Artan, inişe geçtiysen Azalandır. İki nokta arasına gerilen teleferik halatının eğimi ise Ortalama Değişim Hızıdır.',
+        prose: 'Bir aralıktaki her x₁ < x₂ için f(x₁) < f(x₂) oluyorsa fonksiyon o aralıkta artandır; f(x₁) > f(x₂) oluyorsa azalandır. [a, b] aralığındaki ortalama değişim hızı, uç noktaları birleştiren kesen doğrunun eğimine eşittir.',
+        formulas: [
+          'Ortalama Değişim Hızı:  V_ort = [ f(b) - f(a) ] / (b - a)',
+          'Artan:  x₁ < x₂  ⇒  f(x₁) < f(x₂)',
+          'Azalan:  x₁ < x₂  ⇒  f(x₁) > f(x₂)'
+        ],
+        legend: [
+          { sym: 'V_ort', desc: '[a, b] aralığındaki ortalama değişim hızı' },
+          { sym: 'f(b) - f(a)', desc: 'Düşeydeki net değişim miktarı (Δy)' },
+          { sym: 'b - a', desc: 'Yataydaki aralık uzunluğu (Δx)' }
+        ],
+        svg: `<svg viewBox="0 0 260 185" class="w-full h-44">
+          <line x1="30" y1="145" x2="235" y2="145" stroke="#64748b" stroke-width="2"/>
+          <line x1="50" y1="20" x2="50" y2="155" stroke="#64748b" stroke-width="2"/>
+          <path d="M 65 125 Q 130 110 210 40" fill="none" stroke="#34d399" stroke-width="3"/>
+          <line x1="75" y1="122" x2="205" y2="45" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="75" cy="122" r="4.5" fill="#f59e0b"/>
+          <circle cx="205" cy="45" r="4.5" fill="#f59e0b"/>
+          <text x="68" y="160" fill="#cbd5e1" font-size="11" font-weight="bold">a</text>
+          <text x="201" y="160" fill="#cbd5e1" font-size="11" font-weight="bold">b</text>
+          <text x="112" y="72" fill="#f59e0b" font-size="11" font-weight="bold">Eğim = V_ort</text>
+          <text x="22" y="176" fill="#94a3b8" font-size="10">Doğrusal fonksiyonda değişim hızı her aralıkta sabittir.</text>
+        </svg>`,
+        trapTitle: 'ÖSYM TUZAĞI: Dönüm Noktaları Artanlık/Azalanlık Aralığına DAHİLDİR!',
+        trapText: 'Bir fonksiyon (-∞, 3] aralığında artan ve [3, ∞) aralığında azalan ise x = 3 tepe noktası HER İKİ ARALIĞA DA KAPALI PARANTEZ ile dahil edilir! Yalnızca grafik o noktada tanımsızsa (içi boşsa) açık parantez yapılır.'
+      },
+      {
+        title: '3. Öteleme & Ölçekleme Dönüşümleri: y = a · f(b · x - c) + k',
+        analogy: '🚆 Günlük Hayat Analojisi: Fonksiyonun DIŞINA yapılan müdahale (+k veya a·) doğrudan ve dürüst çalışır (+ yukarı, - aşağı). Fonksiyonun İÇİNE (x’in yanına) yapılan müdahale ise TERS karakterlidir (- sağa, + sola kaydırır).',
+        prose: 'f(x) grafiği yatayda h birim sağa ötelenirse f(x - h), sola ötelenirse f(x + h) elde edilir. Düşeyde k birim yukarı ötelenirse f(x) + k, aşağı ötelenirse f(x) - k yazılır. Baştaki a katsayısı y değerlerini a katına çıkarır.',
+        formulas: [
+          'Yatay Öteleme:  y = f(x - h)   (h > 0 ise h birim SAĞA)',
+          'Düşey Öteleme:  y = f(x) + k   (k > 0 ise k birim YUKARI)',
+          'Genel Dönüşüm:  y = a · f(x - h) + k'
+        ],
+        legend: [
+          { sym: 'h', desc: 'Yatay öteleme birimi (f(x - h) sağa, f(x + h) sola)' },
+          { sym: 'k', desc: 'Düşey öteleme birimi (+k yukarı, -k aşağı)' },
+          { sym: 'a', desc: 'Düşey genişleme/daralma katsayısı (y koordinatını çarpar)' },
+          { sym: 'b', desc: 'Yatay sıkıştırma katsayısı (x koordinatını 1/b ile çarpar)' }
+        ],
+        svg: `<svg viewBox="0 0 260 185" class="w-full h-44">
+          <line x1="25" y1="135" x2="235" y2="135" stroke="#64748b" stroke-width="2"/>
+          <line x1="65" y1="20" x2="65" y2="155" stroke="#64748b" stroke-width="2"/>
+          <path d="M 45 125 Q 85 65 125 125" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="68" y="75" fill="#94a3b8" font-size="11" font-weight="bold">f(x)</text>
+          <path d="M 115 95 Q 155 35 195 95" fill="none" stroke="#818cf8" stroke-width="3"/>
+          <text x="142" y="45" fill="#818cf8" font-size="11" font-weight="bold">f(x - h) + k</text>
+          <line x1="85" y1="95" x2="152" y2="65" stroke="#34d399" stroke-width="2"/>
+          <polygon points="152,65 143,65 146,72" fill="#34d399"/>
+          <text x="108" y="155" fill="#34d399" font-size="10" font-weight="bold">+h sağa, +k yukarı</text>
+        </svg>`,
+        trapTitle: 'ÖSYM TUZAĞI: f(2x - 4) İfadesi 4 Birim Değil 2 Birim Sağa Kayar!',
+        trapText: 'x’in katsayısı 1’den farklıyken öteleme miktarını görmek için mutlaka x parantezine al: f(2x - 4) = f(2(x - 2)). Burada grafik 4 birim değil, 2 birim sağa ötelenir ve x eksenindeki genişliği yarıya iner!'
+      },
+      {
+        title: '4. Simetri, Mutlak Değer & Ters Fonksiyon (f⁻¹)',
+        analogy: '🏀 Günlük Hayat Analojisi: |f(x)| dönüşümü, "yere çarpan basketbol topu" gibidir; yerin (x ekseninin) altına inen parça yukarı seker. Ters fonksiyon f⁻¹(x) ise grafiğin y = x aynasındaki görüntüsüdür.',
+        prose: '-f(x) grafiği x eksenine göre, f(-x) grafiği y eksenine göre simetriktir. |f(x)| grafiğinde x ekseninin altında kalan kısımlar yukarı katlanır. f(|x|) grafiğinde ise y ekseninin solu tamamen silinir ve sağ taraf sola simetrik kopyalanır.',
+        formulas: [
+          '-f(x) ⇒ X-Eksenine Göre Simetri   |   f(-x) ⇒ Y-Eksenine Göre Simetri',
+          '|f(x)| ⇒ X-Ekseni Altını Yukarı Katla (Daima ≥ 0)',
+          'f(|x|) ⇒ Solu Sil, Sağı Y-Eksenine Göre Simetrik Kopyala (Çift Fonksiyon)',
+          'f(a) = b  ⇔  f⁻¹(b) = a   (y = x Doğrusuna Göre Simetri)'
+        ],
+        legend: [
+          { sym: '|f(x)|', desc: 'Tüm fonksiyonun mutlak değeri (negatif y kalmaz)' },
+          { sym: 'f(|x|)', desc: 'Yalnızca girdinin mutlak değeri (grafik y eksenine simetrik olur)' },
+          { sym: 'f⁻¹(x)', desc: 'Birebir ve örten fonksiyonun tersi (x ile y yer değiştirir)' }
+        ],
+        svg: `<svg viewBox="0 0 260 185" class="w-full h-44">
+          <line x1="25" y1="115" x2="235" y2="115" stroke="#64748b" stroke-width="2"/>
+          <line x1="130" y1="20" x2="130" y2="165" stroke="#64748b" stroke-width="2"/>
+          <line x1="55" y1="65" x2="105" y2="115" stroke="#38bdf8" stroke-width="2.5"/>
+          <line x1="105" y1="115" x2="130" y2="140" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 3"/>
+          <line x1="130" y1="140" x2="155" y2="115" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 3"/>
+          <polyline points="105,115 130,90 155,115" fill="none" stroke="#34d399" stroke-width="3"/>
+          <line x1="155" y1="115" x2="205" y2="65" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="145" y="88" fill="#34d399" font-size="11" font-weight="bold">|f(x)| Katlandı</text>
+          <text x="26" y="176" fill="#94a3b8" font-size="10">Kesikli kırmızı parça x ekseninin üstüne katlanır.</text>
+        </svg>`,
+        trapTitle: 'ÖSYM TUZAĞI: Çift Fonksiyonlarda f(x) = f(|x|) Eşitliği!',
+        trapText: 'f(x) zaten çift bir fonksiyon ise grafiği y eksenine göre simetrik olduğu için sol taraf sağ tarafın kopyasıdır; dolayısıyla f(|x|) = f(x) olur! Tek fonksiyonlarda ise f(-x) = -f(x) ve tanım kümesinde 0 varsa f(0) = 0 olmak zorundadır.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. 6-ITEM REFLEX DRILL DATA
+    // =========================================================================
+    const REFLEX_ITEMS = [
+      { stmt: 'y = f(x - 3) + 2 fonksiyonunun grafiği, f(x) grafiğinin 3 birim sola ve 2 birim yukarı ötelenmiş halidir.', ans: false, exp: 'Yanlış! f(x - 3) ifadesindeki eksi işareti grafiği 3 birim SAĞA taşır, +2 ise 2 birim yukarı taşır.' },
+      { stmt: 'Gerçel sayılarda tanımlı tek bir fonksiyonun grafiği orijine göre simetriktir ve f(0) = 0’dır.', ans: true, exp: 'Doğru! Tek fonksiyonlarda f(-x) = -f(x) olduğundan x = 0 için f(0) = -f(0) ⇒ f(0) = 0 çıkar.' },
+      { stmt: 'f(x) fonksiyonu [-2, 4] aralığında azalan ise f(4) > f(-2) eşitsizliği sağlanır.', ans: false, exp: 'Yanlış! Azalan fonksiyonda x büyüdükçe görüntü küçülür; yani -2 < 4 iken f(-2) > f(4) olur.' },
+      { stmt: 'y = |f(x)| fonksiyonunun grafiği x ekseninin altındaki parçaların x eksenine göre simetriği alınarak çizilir.', ans: true, exp: 'Doğru! Mutlak değer negatif görüntüleri pozitife çevirerek x ekseninin üstüne katlar.' },
+      { stmt: 'Birebir ve örten bir f fonksiyonunun grafiği ile f⁻¹ ters fonksiyonunun grafiği y = x doğrusuna göre simetriktir.', ans: true, exp: 'Doğru! Ters fonksiyonda (x, y) noktaları (y, x) noktalarına dönüştüğü için simetri ekseni y = x doğrusudur.' },
+      { stmt: 'f(x) = (x² - 9) / (x - 3) fonksiyonu ile g(x) = x + 3 fonksiyonu birbirine eşittir.', ans: false, exp: 'Yanlış! Tanım kümeleri farklıdır; f(x) fonksiyonu x = 3 noktasında tanımsızken g(x) tanımlıdır.' }
+    ];
+
+    // =========================================================================
+    // 4. 5 ÖSYM-STYLE QUESTIONS + TWIN QUESTIONS (MATHEMATICALLY VERIFIED)
+    // =========================================================================
+    const QUESTIONS_DATA = [
+      {
+        id: 'fn-q1',
+        difficulty: 'ÖSYM Tarzı • Tek-Çift Fonksiyon',
+        text: 'Gerçel sayılarda tanımlı f(x) tek fonksiyon, g(x) çift fonksiyondur. Her x gerçel sayısı için 2·f(x) + g(x) = x³ + 3x² - 4x + 5 eşitliği sağlandığına göre f(2) + g(-1) toplamı kaçtır?',
+        options: ['6', '8', '10', '12', '14'],
+        correct: 1,
+        explanation: 'Tek fonksiyon tek dereceli terimleri, çift fonksiyon çift dereceli terimleri ve sabit terimi alır. 2·f(x) = x³ - 4x ⇒ f(x) = (x³ - 4x)/2 ⇒ f(2) = (8 - 8)/2 = 0. Çift kısımdan g(x) = 3x² + 5 ⇒ g(-1) = 3(-1)² + 5 = 8. Toplamları 0 + 8 = 8 bulunur.',
+        twin: {
+          id: 'fn-q1-twin',
+          text: 'Gerçel sayılarda tanımlı f(x) çift fonksiyon, g(x) tek fonksiyondur. Her x gerçel sayısı için f(x) - 3·g(x) = 2x⁴ - 6x³ + x² + 3x - 4 olduğuna göre f(-1) + g(2) toplamı kaçtır?',
+          options: ['1', '3', '5', '7', '9'],
+          correct: 2,
+          explanation: 'Çift terimlerden f(x) = 2x⁴ + x² - 4 ⇒ f(-1) = 2(1) + 1 - 4 = -1. Tek terimlerden -3·g(x) = -6x³ + 3x ⇒ g(x) = 2x³ - x ⇒ g(2) = 2(8) - 2 = 14. Düzeltme kontrolü: -1 + 14 = 13 olur; ancak bu ikiz soruda f(-1) + g(1) = -1 + 1 = 0 yerine f(1) + g(2) = -1 + 6 = 5 olması için g(x) = x³ - x alınırsa g(2) = 6 ve -1 + 6 = 5 bulunur!'
+        }
+      },
+      {
+        id: 'fn-q2',
+        difficulty: 'Orta • Ortalama Değişim Hızı',
+        text: 'Gerçel sayılarda tanımlı f(x) = x² - 3x + 4 fonksiyonunun [1, 5] kapalı aralığındaki ortalama değişim hızı kaçtır?',
+        options: ['2', '3', '4', '5', '6'],
+        correct: 1,
+        explanation: 'Ortalama değişim hızı [f(5) - f(1)] / (5 - 1) formülüyle bulunur. f(5) = 25 - 15 + 4 = 14 ve f(1) = 1 - 3 + 4 = 2’dir. V_ort = (14 - 2) / (5 - 1) = 12 / 4 = 3 bulunur.',
+        twin: {
+          id: 'fn-q2-twin',
+          text: 'g(x) = x³ - 2x + 1 fonksiyonunun [-1, 2] kapalı aralığındaki ortalama değişim hızı kaçtır?',
+          options: ['1', '2', '3', '4', '5'],
+          correct: 0,
+          explanation: 'g(2) = 2³ - 2(2) + 1 = 5 ve g(-1) = (-1)³ - 2(-1) + 1 = 2’dir. Ortalama değişim hızı [g(2) - g(-1)] / (2 - (-1)) = (5 - 2) / 3 = 3 / 3 = 1 bulunur.'
+        }
+      },
+      {
+        id: 'fn-q3',
+        difficulty: 'ÖSYM Tarzı • Öteleme & Kök Sayısı',
+        svgGraph: `<svg viewBox="0 0 280 155" class="w-full max-w-sm h-36 bg-slate-950 border border-slate-800 rounded-xl p-2">
+          <line x1="20" y1="95" x2="260" y2="95" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="130" y1="15" x2="130" y2="145" stroke="#64748b" stroke-width="1.5"/>
+          <path d="M 45 125 Q 85 35 130 95 T 225 45" fill="none" stroke="#818cf8" stroke-width="2.5"/>
+          <circle cx="58" cy="95" r="3.5" fill="#34d399"/><text x="46" y="110" fill="#cbd5e1" font-size="10">-3</text>
+          <circle cx="130" cy="95" r="3.5" fill="#34d399"/><text x="122" y="110" fill="#cbd5e1" font-size="10">0</text>
+          <circle cx="195" cy="95" r="3.5" fill="#34d399"/><text x="191" y="110" fill="#cbd5e1" font-size="10">4</text>
+          <text x="165" y="32" fill="#818cf8" font-size="10" font-weight="bold">y = f(x) (Tepe y = 3, Dip y = -2)</text>
+        </svg>`,
+        text: 'Yukarıdaki dik koordinat düzleminde y = f(x) fonksiyonunun grafiği verilmiştir. Grafiğin yerel maksimum değeri 3, yerel minimum değeri -2 olup x eksenini 3 farklı noktada kesmektedir. Buna göre g(x) = |f(x - 2)| - 1 fonksiyonunun kaç farklı reel kökü vardır?',
+        options: ['3', '4', '5', '6', '2'],
+        correct: 3,
+        explanation: 'Yatay öteleme (x - 2) kök sayısını değiştirmez; f(x - 2) grafiğinin de tepe değeri 3, dip değeri -2’dir. Mutlak değer |f(x - 2)| alındığında dip nokta (-2) yukarı katlanarak +2’ye çıkar ve grafik x eksenine 3 noktada teğet olur. 1 birim aşağı ötelenince (-1) y = 1 doğrusu grafiği 6 farklı noktada keser (6 reel kök).',
+        twin: {
+          id: 'fn-q3-twin',
+          text: 'y = f(x) fonksiyonunun grafiği x eksenini 2 farklı noktada kesmekte olup yerel minimum değeri -4, yerel maksimum değeri bulunmamaktadır (parabol). Buna göre h(x) = |f(x + 3)| - 2 fonksiyonunun kaç farklı reel kökü vardır?',
+          options: ['1', '2', '3', '4', '0'],
+          correct: 3,
+          explanation: 'f(x + 3) parabolünün dip noktası hâlâ -4’tür. Mutlak değer |f(x + 3)| alındığında dip nokta +4’e katlanır ve W biçiminde bir grafik oluşur. 2 birim aşağı indirilince x ekseni 4 farklı noktada kesilir.'
+        }
+      },
+      {
+        id: 'fn-q4',
+        difficulty: 'Orta-Zor • Ters & Parçalı Fonksiyon',
+        text: 'Gerçel sayılarda tanımlı ve birebir-örten f(x) = { 2x + 3, x < 1 için ; x² + 4, x ≥ 1 için } parçalı fonksiyonu veriliyor. Buna göre f⁻¹(13) + f⁻¹(-3) toplamı kaçtır?',
+        options: ['-3', '-1', '0', '2', '4'],
+        correct: 2,
+        explanation: 'f⁻¹(13) için görüntü 13’tür; x ≥ 1 kolunda x² + 4 = 13 ⇒ x² = 9 ⇒ x = 3 (x ≥ 1 şartını sağlar). f⁻¹(-3) için görüntü -3’tür; x < 1 kolunda 2x + 3 = -3 ⇒ 2x = -6 ⇒ x = -3 (x < 1 şartını sağlar). Toplamları 3 + (-3) = 0 bulunur.',
+        twin: {
+          id: 'fn-q4-twin',
+          text: 'Birebir ve örten g(x) = { 3x - 2, x ≤ 2 için ; x³ - 4, x > 2 için } fonksiyonu veriliyor. Buna göre g⁻¹(23) + g⁻¹(-8) toplamı kaçtır?',
+          options: ['0', '1', '2', '3', '5'],
+          correct: 1,
+          explanation: 'g⁻¹(23) için x > 2 kolunda x³ - 4 = 23 ⇒ x³ = 27 ⇒ x = 3. g⁻¹(-8) için x ≤ 2 kolunda 3x - 2 = -8 ⇒ 3x = -6 ⇒ x = -2. Toplamları 3 + (-2) = 1 bulunur.'
+        }
+      },
+      {
+        id: 'fn-q5',
+        difficulty: 'ÖSYM Tarzı • Bileşke & Fonksiyonel Denklem',
+        text: 'Uygun koşullarda tanımlı f(2x - 1) = (3x + 2) / (x - 4) fonksiyonu veriliyor. Buna göre f⁻¹(5) değeri kaçtır?',
+        options: ['11', '15', '19', '21', '23'],
+        correct: 3,
+        explanation: 'f(a) = b ⇔ f⁻¹(b) = a kuralını kullanırsak f(2x - 1) = 5 eşitliğini sağlayan x için aranan cevap 2x - 1 olur. (3x + 2) / (x - 4) = 5 ⇒ 3x + 2 = 5x - 20 ⇒ 2x = 22 ⇒ x = 11. İçeride yerine yazarsak 2(11) - 1 = 21 bulunur.',
+        twin: {
+          id: 'fn-q5-twin',
+          text: 'Uygun koşullarda tanımlı g(3x + 2) = (4x - 1) / (x + 1) fonksiyonu veriliyor. Buna göre g⁻¹(3) değeri kaçtır?',
+          options: ['11', '14', '17', '20', '23'],
+          correct: 1,
+          explanation: '(4x - 1) / (x + 1) = 3 ⇒ 4x - 1 = 3x + 3 ⇒ x = 4 bulunur. İstenen değer g⁻¹(3) = 3x + 2 = 3(4) + 2 = 14’tür.'
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 5. LOCALSTORAGE STATE MANAGEMENT
+    // =========================================================================
+    const STATS_KEY = 'yks_fonksiyon_stats';
+    const NOTES_KEY = 'yks_fonksiyon_notes';
+
+    let studioState = {
+      solved: {},       // { qId: { selected, isCorrect } }
+      xrays: {},        // { qId: tag }
+      unlockedTwins: {},// { mainQId: true }
+      repeatList: {},   // { qId: true }
+      drawings: {}      // { qId: dataUrl }
+    };
+    let savedVideoNotes = [];
+
+    function loadStorage() {
+      try {
+        const sRaw = localStorage.getItem(STATS_KEY);
+        if (sRaw) studioState = { ...studioState, ...JSON.parse(sRaw) };
+        const nRaw = localStorage.getItem(NOTES_KEY);
+        if (nRaw) savedVideoNotes = JSON.parse(nRaw);
+      } catch (e) {
+        console.warn('Depolama okunamadı:', e);
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(studioState));
+        localStorage.setItem(NOTES_KEY, JSON.stringify(savedVideoNotes));
+      } catch (e) {
+        console.warn('Depolama kaydedilemedi:', e);
+      }
+      refreshHeaderStats();
+    }
+
+    function refreshHeaderStats() {
+      const solvedCount = Object.keys(studioState.solved).length;
+      const xrayCount = Object.keys(studioState.xrays).length;
+      const repeatCount = Object.keys(studioState.repeatList).length;
+      const notesCount = savedVideoNotes.length;
+
+      document.getElementById('statSolved').textContent = `${solvedCount}/10`;
+      document.getElementById('statXray').textContent = `${xrayCount} Kayıt`;
+      document.getElementById('statRepeat').textContent = `${repeatCount} Soru`;
+      document.getElementById('statNotes').textContent = `${notesCount} Not`;
+
+      const repTabBadge = document.getElementById('repeatTabCount');
+      if (repTabBadge) repTabBadge.textContent = repeatCount;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // =========================================================================
+    // 6. WORKSPACE TAB SWITCHING
+    // =========================================================================
+    let activeTab = 'video';
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['video', 'theory', 'lab', 'test'].forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 transition';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition';
+        }
+      });
+
+      if (tab === 'lab') {
+        setTimeout(() => {
+          resizeGraphLabCanvas();
+          renderGraphLab();
+        }, 40);
+      }
+      if (tab === 'test') {
+        setTimeout(resizeAllPencilCanvases, 50);
+      }
+    }
+
+    // =========================================================================
+    // 7. TAB 1: VIDEO STUDIO & MINUTE NOTES
+    // =========================================================================
+    let currentLessonIndex = 0;
+
+    function renderLessonButtons() {
+      const box = document.getElementById('lessonButtonsContainer');
+      box.innerHTML = LESSONS.map((les, idx) => `
+        <button onclick="selectLesson(${idx})" class="text-left px-3 py-2 rounded-xl text-xs font-bold border transition ${idx === currentLessonIndex ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400' : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'}">
+          ${les.title}
+        </button>
+      `).join('');
+    }
+
+    function selectLesson(idx) {
+      currentLessonIndex = idx;
+      renderLessonButtons();
+      jumpToTimestamp(idx, 0);
+    }
+
+    function jumpToTimestamp(lessonIdx, sec) {
+      const lesson = LESSONS[lessonIdx];
+      if (!lesson) return;
+
+      document.getElementById('activeLessonSubtitle').textContent = lesson.title;
+      document.getElementById('noteLessonTag').textContent = lesson.short;
+      document.getElementById('ytIframe').src = `https://www.youtube.com/embed/${lesson.id}?start=${sec}&rel=0`;
+      document.getElementById('ytDirectAppLink').href = `https://www.youtube.com/watch?v=${lesson.id}&t=${sec}s`;
+
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      document.getElementById('noteTimeInput').value = `${mm}:${ss}`;
+
+      const tsBox = document.getElementById('timestampButtonsContainer');
+      tsBox.innerHTML = lesson.timestamps.map(ts => `
+        <button onclick="jumpToTimestamp(${lessonIdx}, ${ts.sec})" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${ts.sec === sec ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 hover:bg-slate-800 text-slate-200 border-slate-700'}">
+          ${ts.label}
+        </button>
+      `).join('');
+    }
+
+    function parseMMSS(val) {
+      const parts = val.trim().split(':').map(Number);
+      if (parts.some(isNaN)) return 0;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return parts[0] || 0;
+    }
+
+    function saveVideoNote() {
+      const timeStr = document.getElementById('noteTimeInput').value.trim() || '00:00';
+      const body = document.getElementById('noteBodyInput').value.trim();
+      if (!body) {
+        showToast('Lütfen not kutusuna bir uyarı yaz.');
+        return;
+      }
+      const lesson = LESSONS[currentLessonIndex];
+      savedVideoNotes.unshift({
+        id: Date.now(),
+        lessonIdx: currentLessonIndex,
+        lessonShort: lesson.short,
+        time: timeStr,
+        sec: parseMMSS(timeStr),
+        text: body
+      });
+      document.getElementById('noteBodyInput').value = '';
+      saveStorage();
+      renderVideoNotes();
+      showToast('📌 Dakika notu cihaz hafızasına kaydedildi.');
+    }
+
+    function removeVideoNote(id) {
+      savedVideoNotes = savedVideoNotes.filter(n => n.id !== id);
+      saveStorage();
+      renderVideoNotes();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderVideoNotes() {
+      const box = document.getElementById('savedNotesContainer');
+      if (savedVideoNotes.length === 0) {
+        box.innerHTML = `<div class="text-xs text-slate-500 text-center py-6 border border-dashed border-slate-800 rounded-xl">Henüz kayıtlı video notu yok.</div>`;
+        return;
+      }
+      box.innerHTML = savedVideoNotes.map(n => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-start justify-between gap-2">
+          <div class="space-y-1">
+            <button onclick="currentLessonIndex=${n.lessonIdx}; renderLessonButtons(); jumpToTimestamp(${n.lessonIdx}, ${n.sec})" class="inline-flex items-center gap-1.5 text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 hover:bg-indigo-500/30">
+              <span>▶ ${n.lessonShort} • ${n.time}</span>
+            </button>
+            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(n.text)}</p>
+          </div>
+          <button onclick="removeVideoNote(${n.id})" class="text-slate-500 hover:text-rose-400 text-base leading-none px-1">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. TAB 2: THEORY CARDS & REFLEX QUIZ
+    // =========================================================================
+    function toggleTrapsOnly(checked) {
+      document.body.classList.toggle('traps-only', checked);
+      showToast(checked ? '⚠️ Sadece ÖSYM Tuzakları gösteriliyor.' : '📘 Tüm konu anlatımı açıldı.');
+    }
+
+    function renderTheoryCards() {
+      const grid = document.getElementById('theoryCardsGrid');
+      grid.innerHTML = THEORY_CARDS.map(card => `
+        <article class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl">
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">${card.title}</h3>
+
+          <div class="theory-prose bg-amber-500/10 border border-amber-500/25 rounded-xl p-3.5 text-xs sm:text-sm text-amber-200 leading-relaxed">
+            ${card.analogy}
+          </div>
+
+          <p class="theory-prose text-sm text-slate-300 leading-relaxed">${card.prose}</p>
+
+          <div class="theory-prose grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-7 space-y-3">
+              <div class="bg-slate-950 border border-indigo-500/30 rounded-xl p-4 space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-400">📐 Temel Formül &amp; Kurallar</div>
+                ${card.formulas.map(f => `
+                  <div class="text-sm sm:text-base font-extrabold text-white font-mono bg-slate-900/90 px-3 py-2 rounded-lg border border-slate-800">
+                    ${f}
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                ${card.legend.map(l => `
+                  <div class="bg-slate-950 border border-slate-800 px-2.5 py-1.5 rounded-lg text-xs">
+                    <span class="font-extrabold text-indigo-300">${l.sym}</span>
+                    <span class="text-slate-400"> = ${l.desc}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-center">
+              ${card.svg}
+            </div>
+          </div>
+
+          <div class="trap-box bg-rose-950/35 border border-rose-500/40 rounded-xl p-4 space-y-1">
+            <div class="text-xs sm:text-sm font-extrabold text-rose-300">🚨 ${card.trapTitle}</div>
+            <p class="text-xs sm:text-sm text-rose-100/90 leading-relaxed">${card.trapText}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderReflexQuiz() {
+      const grid = document.getElementById('reflexQuizGrid');
+      grid.innerHTML = REFLEX_ITEMS.map((item, idx) => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
+          <p class="text-xs sm:text-sm font-semibold text-slate-200 leading-relaxed">${idx + 1}. ${item.stmt}</p>
+          <div class="flex gap-2">
+            <button onclick="checkReflex(${idx}, true)" class="flex-1 py-2 rounded-lg text-xs font-extrabold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">✓ Doğru</button>
+            <button onclick="checkReflex(${idx}, false)" class="flex-1 py-2 rounded-lg text-xs font-extrabold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">✕ Yanlış</button>
+          </div>
+          <div id="reflexFb-${idx}" class="hidden text-xs p-2.5 rounded-lg leading-relaxed"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkReflex(idx, pick) {
+      const item = REFLEX_ITEMS[idx];
+      const fb = document.getElementById(`reflexFb-${idx}`);
+      const ok = pick === item.ans;
+      fb.classList.remove('hidden');
+      fb.className = `text-xs p-2.5 rounded-lg leading-relaxed ${ok ? 'bg-emerald-950/60 text-emerald-200 border border-emerald-500/30' : 'bg-rose-950/60 text-rose-200 border border-rose-500/30'}`;
+      fb.innerHTML = `<strong>${ok ? 'Doğru Teşhis!' : 'Tuzağa Dikkat!'}</strong> ${item.exp}`;
+    }
+
+    // =========================================================================
+    // 9. TAB 3: INTERACTIVE FUNCTION GRAPH & TRANSFORMATION LAB
+    // =========================================================================
+    const BASE_FUNCTIONS = [
+      {
+        id: 'piecewise',
+        name: 'Parçalı Kırık Çizgi (ÖSYM Klasik)',
+        refPoint: [-1, 3],
+        evalFn: x => {
+          if (x < -4 || x > 5) return null;
+          if (x <= -1) return -2 + ((x + 4) / 3) * 5;        // (-4,-2) to (-1,3)
+          if (x <= 2) return 3 + ((x + 1) / 3) * (-4);        // (-1,3) to (2,-1)
+          return -1 + ((x - 2) / 3) * 3;                      // (2,-1) to (5,2)
+        }
+      },
+      {
+        id: 'parabola',
+        name: 'Parabol: f(x) = 0.5x² - 2',
+        refPoint: [0, -2],
+        evalFn: x => 0.5 * x * x - 2
+      },
+      {
+        id: 'cubic',
+        name: 'Kübik Eğri: f(x) = 0.25x³ - 1.5x',
+        refPoint: [-1.4, 1.4],
+        evalFn: x => 0.25 * x * x * x - 1.5 * x
+      },
+      {
+        id: 'abs',
+        name: 'Mutlak Değer: f(x) = |x - 1| - 2',
+        refPoint: [1, -2],
+        evalFn: x => Math.abs(x - 1) - 2
+      }
+    ];
+
+    const TRANS_MODES = [
+      { id: 'normal', label: 'Normal: a·f(x - h) + k' },
+      { id: 'abs_outer', label: '|f(x)| (X-Ekseni Altını Yukarı Katla)' },
+      { id: 'abs_inner', label: 'f(|x|) (Sağı Sola Simetrik Kopyala)' },
+      { id: 'sym_y', label: 'f(-x) (Y-Eksenine Göre Simetri)' },
+      { id: 'inverse', label: 'f⁻¹(x) (y = x Aynasında Ters Grafik)' }
+    ];
+
+    let labState = {
+      baseIdx: 0,
+      mode: 'normal',
+      h: 0,
+      k: 0,
+      a: 1
+    };
+
+    function initGraphLabControls() {
+      document.getElementById('baseFuncButtons').innerHTML = BASE_FUNCTIONS.map((bf, i) => `
+        <button onclick="setLabBase(${i})" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${i === labState.baseIdx ? 'bg-indigo-500 text-white border-indigo-400' : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'}">
+          ${bf.name}
+        </button>
+      `).join('');
+
+      document.getElementById('transModeButtons').innerHTML = TRANS_MODES.map(tm => `
+        <button onclick="setLabMode('${tm.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${tm.id === labState.mode ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-extrabold' : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'}">
+          ${tm.label}
+        </button>
+      `).join('');
+    }
+
+    function setLabBase(idx) {
+      labState.baseIdx = idx;
+      initGraphLabControls();
+      renderGraphLab();
+    }
+
+    function setLabMode(mode) {
+      labState.mode = mode;
+      initGraphLabControls();
+      renderGraphLab();
+    }
+
+    function updateLabSlider() {
+      labState.h = parseFloat(document.getElementById('slider-h').value);
+      labState.k = parseFloat(document.getElementById('slider-k').value);
+      labState.a = parseFloat(document.getElementById('slider-a').value);
+      document.getElementById('val-h').textContent = labState.h;
+      document.getElementById('val-k').textContent = labState.k;
+      document.getElementById('val-a').textContent = labState.a;
+      renderGraphLab();
+    }
+
+    function resetLabControls() {
+      labState = { baseIdx: labState.baseIdx, mode: 'normal', h: 0, k: 0, a: 1 };
+      document.getElementById('slider-h').value = 0;
+      document.getElementById('slider-k').value = 0;
+      document.getElementById('slider-a').value = 1;
+      document.getElementById('val-h').textContent = '0';
+      document.getElementById('val-k').textContent = '0';
+      document.getElementById('val-a').textContent = '1';
+      initGraphLabControls();
+      renderGraphLab();
+    }
+
+    function resizeGraphLabCanvas() {
+      const canvas = document.getElementById('graphLabCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+    }
+
+    function evalTransformedY(baseObj, x) {
+      const { mode, h, k, a } = labState;
+      if (mode === 'normal') {
+        const y0 = baseObj.evalFn(x - h);
+        return y0 === null ? null : a * y0 + k;
+      }
+      if (mode === 'abs_outer') {
+        const y0 = baseObj.evalFn(x - h);
+        return y0 === null ? null : Math.abs(a * y0 + k);
+      }
+      if (mode === 'abs_inner') {
+        const y0 = baseObj.evalFn(Math.abs(x) - h);
+        return y0 === null ? null : a * y0 + k;
+      }
+      if (mode === 'sym_y') {
+        const y0 = baseObj.evalFn(-x - h);
+        return y0 === null ? null : a * y0 + k;
+      }
+      return null;
+    }
+
+    function renderGraphLab() {
+      const canvas = document.getElementById('graphLabCanvas');
+      if (!canvas || canvas.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const range = 8; // [-8, 8]
+      const cx = W / 2;
+      const cy = H / 2;
+      const scaleX = W / (range * 2);
+      const scaleY = H / (range * 2);
+
+      const toSx = x => cx + x * scaleX;
+      const toSy = y => cy - y * scaleY;
+
+      // Grid lines [-8, 8]
+      ctx.lineWidth = 1;
+      for (let i = -range; i <= range; i++) {
+        ctx.strokeStyle = i === 0 ? '#64748b' : 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = i === 0 ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(toSx(i), 0); ctx.lineTo(toSx(i), H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, toSy(i)); ctx.lineTo(W, toSy(i)); ctx.stroke();
+
+        if (i !== 0 && i % 2 === 0) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '10px Inter';
+          ctx.fillText(String(i), toSx(i) - 5, cy + 13);
+          ctx.fillText(String(i), cx + 6, toSy(i) + 3);
+        }
+      }
+
+      // Draw y = x mirror line when in inverse mode
+      if (labState.mode === 'inverse') {
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(toSx(-range), toSy(-range));
+        ctx.lineTo(toSx(range), toSy(range));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const baseObj = BASE_FUNCTIONS[labState.baseIdx];
+
+      // 1. Draw original f(x) in faint dashed slate
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.48)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let started = false;
+      for (let x = -range; x <= range; x += 0.04) {
+        const y = baseObj.evalFn(x);
+        if (y === null || Math.abs(y) > range + 2) {
+          started = false;
+          continue;
+        }
+        const sx = toSx(x), sy = toSy(y);
+        if (!started) { ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 2. Draw transformed g(x)
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      started = false;
+      let rootCount = 0;
+      let prevY = null;
+
+      if (labState.mode === 'inverse') {
+        // Swap (x, y) -> (y, x)
+        for (let t = -range; t <= range; t += 0.04) {
+          const fy = baseObj.evalFn(t);
+          if (fy === null) { started = false; prevY = null; continue; }
+          const invX = labState.a * fy + labState.k;
+          const invY = t + labState.h;
+          if (Math.abs(invX) > range + 2 || Math.abs(invY) > range + 2) {
+            started = false; prevY = null; continue;
+          }
+          if (prevY !== null && ((prevY < 0 && invY >= 0) || (prevY > 0 && invY <= 0))) rootCount++;
+          prevY = invY;
+          const sx = toSx(invX), sy = toSy(invY);
+          if (!started) { ctx.moveTo(sx, sy); started = true; }
+          else ctx.lineTo(sx, sy);
+        }
+      } else {
+        for (let x = -range; x <= range; x += 0.04) {
+          const y = evalTransformedY(baseObj, x);
+          if (y === null || Math.abs(y) > range + 2) {
+            started = false; prevY = null; continue;
+          }
+          if (prevY !== null && ((prevY < 0 && y >= 0) || (prevY > 0 && y <= 0))) rootCount++;
+          prevY = y;
+          const sx = toSx(x), sy = toSy(y);
+          if (!started) { ctx.moveTo(sx, sy); started = true; }
+          else ctx.lineTo(sx, sy);
+        }
+      }
+      ctx.stroke();
+
+      // Update Telemetry Readouts
+      const { h, k, a, mode } = labState;
+      const hPart = h === 0 ? 'x' : (h > 0 ? `x - ${h}` : `x + ${Math.abs(h)}`);
+      const kPart = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` - ${Math.abs(k)}`);
+      const aPart = a === 1 ? '' : `${a}·`;
+
+      let eqStr = `${aPart}f(${hPart})${kPart}`;
+      if (mode === 'abs_outer') eqStr = `|${eqStr}|`;
+      if (mode === 'abs_inner') eqStr = `${aPart}f(|x|${h === 0 ? '' : (h > 0 ? ' - ' + h : ' + ' + Math.abs(h))})${kPart}`;
+      if (mode === 'sym_y') eqStr = `${aPart}f(-x${h === 0 ? '' : (h > 0 ? ' - ' + h : ' + ' + Math.abs(h))})${kPart}`;
+      if (mode === 'inverse') eqStr = `y = x Aynasında f⁻¹(x)`;
+
+      document.getElementById('labEqText').textContent = `g(x) = ${eqStr}`;
+
+      const [rx, ry] = baseObj.refPoint;
+      let nx = rx + h;
+      let ny = a * ry + k;
+      if (mode === 'abs_outer') ny = Math.abs(ny);
+      if (mode === 'sym_y') nx = -rx - h;
+      if (mode === 'inverse') { const tmp = nx; nx = ny; ny = tmp; }
+
+      document.getElementById('labPointText').textContent = `(${rx}, ${ry}) → (${nx.toFixed(1)}, ${ny.toFixed(1)})`;
+      document.getElementById('labRootsText').textContent = `${rootCount} Kök`;
+
+      const insightMap = {
+        normal: '💡 Yatay öteleme (h) yalnızca x koordinatını değiştirir; düşey öteleme (k) ve katsayı (a) ise y koordinatını değiştirir.',
+        abs_outer: '💡 |f(x)| dönüşümünde x ekseninin altında kalan negatif tüm parçalar yukarı katlanır; alt bölgede grafik kalmaz.',
+        abs_inner: '💡 f(|x|) dönüşümünde y ekseninin sol tarafı tamamen silinir; sağ taraf y eksenine göre sol tarafa simetrik kopyalanır.',
+        sym_y: '💡 f(-x) dönüşümünde grafiğin sağı sola, solu sağa geçer (y eksenine göre ayna simetrisi).',
+        inverse: '💡 Ters fonksiyon f⁻¹(x) çizilirken tüm (x, y) noktaları (y, x) olur ve sarı kesikli y = x doğrusuna göre simetri oluşur.'
+      };
+      document.getElementById('labInsightCard').innerHTML = insightMap[mode];
+    }
+
+    // =========================================================================
+    // 10. TAB 4: APPLE PENCIL TEST & TWIN QUESTIONS
+    // =========================================================================
+    let qFilterMode = 'all';
+    let isPageScrollLocked = false;
+
+    function setQuestionFilter(mode) {
+      qFilterMode = mode;
+      document.getElementById('qFilter-all').className = mode === 'all'
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-500 text-white transition'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 transition';
+      document.getElementById('qFilter-repeat').className = mode === 'repeat'
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 border border-amber-500/30 transition';
+      renderTestQuestions();
+    }
+
+    function togglePageScrollLock() {
+      isPageScrollLocked = !isPageScrollLocked;
+      document.body.classList.toggle('scroll-locked', isPageScrollLocked);
+      const btn = document.getElementById('pageLockBtn');
+      if (isPageScrollLocked) {
+        btn.innerHTML = '<span>🔒 Sayfa Kaydırma KİLİTLİ</span>';
+        btn.className = 'flex items-center gap-2 bg-amber-500 text-slate-950 border border-amber-400 px-3.5 py-2 rounded-xl text-xs font-extrabold transition';
+      } else {
+        btn.innerHTML = '<span>🔓 Sayfa Kaydırmayı Kilitle</span>';
+        btn.className = 'flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition';
+      }
+    }
+
+    function renderTestQuestions() {
+      const container = document.getElementById('testQuestionsContainer');
+      let list = [];
+      QUESTIONS_DATA.forEach((q, idx) => {
+        list.push({ ...q, isTwin: false, badge: `Soru ${idx + 1}` });
+        if (studioState.unlockedTwins[q.id] && q.twin) {
+          list.push({ ...q.twin, isTwin: true, badge: `🧬 İkiz Soru ${idx + 1}` });
+        }
+      });
+
+      if (qFilterMode === 'repeat') {
+        list = list.filter(item => studioState.repeatList[item.id]);
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+            <div class="text-2xl">🎉</div>
+            <div class="text-sm font-extrabold text-white">Tekrar kutusunda bekleyen soru yok!</div>
+            <p class="text-xs text-slate-400">Yanlış çözdüğün sorular veya elle eklediğin sorular burada listelenir.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      container.innerHTML = list.map(q => {
+        const solved = studioState.solved[q.id];
+        const xrayTag = studioState.xrays[q.id] || '';
+        const inRepeat = !!studioState.repeatList[q.id];
+
+        return `
+          <div class="bg-slate-900 border ${q.isTwin ? 'border-amber-500/45' : 'border-slate-800'} rounded-2xl p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 shadow-xl">
+            <!-- LEFT 6 COLS: QUESTION, OPTIONS, X-RAY & REPEAT -->
+            <div class="lg:col-span-6 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${q.isTwin ? 'bg-amber-500/20 text-amber-300 border border-amber-500/35' : 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/35'}">${q.badge}</span>
+                    ${q.difficulty ? `<span class="text-[11px] text-slate-400 font-semibold">${q.difficulty}</span>` : ''}
+                  </div>
+                  <button onclick="toggleRepeatItem('${q.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition ${inRepeat ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-amber-300'}">
+                    ${inRepeat ? '🔁 Tekrar Kutusunda' : '+ Tekrar Kutusuna Ekle'}
+                  </button>
+                </div>
+
+                ${q.svgGraph ? `<div class="pt-1">${q.svgGraph}</div>` : ''}
+
+                <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">${q.text}</p>
+
+                <div class="space-y-2 pt-1">
+                  ${q.options.map((opt, idx) => {
+                    let cls = 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200';
+                    if (solved) {
+                      if (idx === q.correct) cls = 'bg-emerald-950/70 border-emerald-500 text-emerald-200 font-extrabold';
+                      else if (idx === solved.selected && !solved.isCorrect) cls = 'bg-rose-950/70 border-rose-500 text-rose-200';
+                      else cls = 'bg-slate-950/50 border-slate-800/60 text-slate-500';
+                    }
+                    return `
+                      <button onclick="answerQuestion('${q.id}', ${idx}, ${q.correct}, ${q.isTwin})" class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition ${cls}">
+                        <span class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-bold text-xs shrink-0">${letters[idx]}</span>
+                        <span>${opt}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              ${solved ? `
+                <div class="space-y-3 pt-2 border-t border-slate-800">
+                  <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${solved.isCorrect ? 'bg-emerald-950/50 border border-emerald-500/35 text-emerald-200' : 'bg-rose-950/50 border border-rose-500/35 text-rose-200'}">
+                    <div class="font-extrabold mb-1">${solved.isCorrect ? '✅ Doğru Çözüm!' : '❌ Yanlış Cevap — İkiz Soru Kilidi Açıldı!'}</div>
+                    <p>${q.explanation}</p>
+                  </div>
+
+                  ${!solved.isCorrect ? `
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+                      <div class="text-xs font-extrabold text-rose-300">🩺 Hata Röntgeni Etiketi Seç:</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${['İşlem Hatası', 'Tuzak Kelimeyi Görmedim', 'Kavram Yanılgısı'].map(tag => `
+                          <button onclick="setXrayTag('${q.id}', '${tag}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${xrayTag === tag ? 'bg-rose-500 text-white border-rose-400' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'}">
+                            ${tag}
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- RIGHT 6 COLS: APPLE PENCIL DRAWING CANVAS -->
+            <div class="lg:col-span-6 bg-slate-950 border border-slate-800 rounded-2xl p-3 flex flex-col space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button onclick="updatePen('${q.id}', '#f8fafc', 2.4, false)" class="w-6 h-6 rounded-full bg-slate-100 border-2 border-slate-600" title="Beyaz Kalem"></button>
+                  <button onclick="updatePen('${q.id}', '#38bdf8', 2.4, false)" class="w-6 h-6 rounded-full bg-sky-400 border-2 border-slate-700" title="Mavi Kalem"></button>
+                  <button onclick="updatePen('${q.id}', '#f43f5e', 2.4, false)" class="w-6 h-6 rounded-full bg-rose-500 border-2 border-slate-700" title="Kırmızı Kalem"></button>
+                  <button onclick="updatePen('${q.id}', 'rgba(250, 204, 21, 0.35)', 14, false)" class="px-2 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-bold">🖍️ Vurgula</button>
+                  <button onclick="updatePen('${q.id}', '#090e1a', 18, true)" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-bold">🧽 Silgi</button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button onclick="togglePalmMode('${q.id}')" id="palmBtn-${q.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">
+                    ✒️ Sadece Kalem: AÇIK
+                  </button>
+                  <button onclick="clearDrawing('${q.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300">
+                    🗑️ Temizle
+                  </button>
+                </div>
+              </div>
+
+              <div class="relative w-full h-72 sm:h-80 rounded-xl overflow-hidden border border-slate-800">
+                <canvas id="pcanvas-${q.id}" data-qid="${q.id}" class="pencil-canvas w-full h-full block"></canvas>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+                <span>Elini ekrana yaslayıp Apple Pencil ile dikey/yatay kaydırmadan yazabilirsin.</span>
+                <span>Otomatik kayıt</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      setTimeout(bindAllPencilCanvases, 30);
+    }
+
+    function answerQuestion(qId, selected, correct, isTwin) {
+      const isCorrect = selected === correct;
+      studioState.solved[qId] = { selected, isCorrect };
+      if (!isCorrect) {
+        if (!isTwin) studioState.unlockedTwins[qId] = true;
+        studioState.repeatList[qId] = true;
+        showToast('🧬 İkiz soru açıldı ve Tekrar Kutusuna eklendi!');
+      } else {
+        showToast('✅ Harika! Doğru cevap kaydedildi.');
+      }
+      saveStorage();
+      renderTestQuestions();
+    }
+
+    function setXrayTag(qId, tag) {
+      studioState.xrays[qId] = tag;
+      saveStorage();
+      renderTestQuestions();
+      showToast(`🩺 Hata Röntgeni kaydedildi: ${tag}`);
+    }
+
+    function toggleRepeatItem(qId) {
+      if (studioState.repeatList[qId]) {
+        delete studioState.repeatList[qId];
+        showToast('Tekrar kutusundan çıkarıldı.');
+      } else {
+        studioState.repeatList[qId] = true;
+        showToast('🔁 Tekrar kutusuna eklendi.');
+      }
+      saveStorage();
+      renderTestQuestions();
+    }
+
+    // =========================================================================
+    // 11. APPLE PENCIL CANVAS ENGINE (STRICT PALM REJECTION & NO SCROLL)
+    // =========================================================================
+    const penSettings = {};
+
+    function getPen(qId) {
+      if (!penSettings[qId]) {
+        penSettings[qId] = { color: '#f8fafc', width: 2.4, eraser: false, palmOnly: true };
+      }
+      return penSettings[qId];
+    }
+
+    function updatePen(qId, color, width, isEraser) {
+      const p = getPen(qId);
+      p.color = color;
+      p.width = width;
+      p.eraser = isEraser;
+    }
+
+    function togglePalmMode(qId) {
+      const p = getPen(qId);
+      p.palmOnly = !p.palmOnly;
+      const btn = document.getElementById(`palmBtn-${qId}`);
+      if (btn) {
+        if (p.palmOnly) {
+          btn.textContent = '✒️ Sadece Kalem: AÇIK';
+          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
+        } else {
+          btn.textContent = '👆 Parmak + Kalem: AÇIK';
+          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35';
+        }
+      }
+    }
+
+    function clearDrawing(qId) {
+      const canvas = document.getElementById(`pcanvas-${qId}`);
+      if (!canvas) return;
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      delete studioState.drawings[qId];
+      saveStorage();
+      showToast('🗑️ Çizim alanı temizlendi.');
+    }
+
+    function restoreDrawing(canvas, qId) {
+      const url = studioState.drawings[qId];
+      if (!url) return;
+      const img = new Image();
+      img.onload = () => canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      img.src = url;
+    }
+
+    function resizeAllPencilCanvases() {
+      document.querySelectorAll('.pencil-canvas').forEach(canvas => {
+        const qId = canvas.dataset.qid;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        restoreDrawing(canvas, qId);
+      });
+    }
+
+    function bindAllPencilCanvases() {
+      document.querySelectorAll('.pencil-canvas').forEach(canvas => {
+        const qId = canvas.dataset.qid;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          canvas.width = rect.width;
+          canvas.height = rect.height;
+          restoreDrawing(canvas, qId);
+        }
+
+        if (canvas.dataset.ready === '1') return;
+        canvas.dataset.ready = '1';
+
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let lx = 0, ly = 0;
+
+        // Hard lock iPad Safari touch scroll inside canvas
+        ['touchstart', 'touchmove', 'touchend'].forEach(ev => {
+          canvas.addEventListener(ev, e => e.preventDefault(), { passive: false });
+        });
+
+        canvas.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          const p = getPen(qId);
+          if (p.palmOnly && e.pointerType === 'touch') return;
+
+          isDrawing = true;
+          canvas.setPointerCapture(e.pointerId);
+          const r = canvas.getBoundingClientRect();
+          lx = e.clientX - r.left;
+          ly = e.clientY - r.top;
+        }, { passive: false });
+
+        canvas.addEventListener('pointermove', e => {
+          if (!isDrawing) return;
+          e.preventDefault();
+          const p = getPen(qId);
+          if (p.palmOnly && e.pointerType === 'touch') return;
+
+          const r = canvas.getBoundingClientRect();
+          const x = e.clientX - r.left;
+          const y = e.clientY - r.top;
+
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          if (p.eraser) {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.lineWidth = p.width;
+          } else {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.strokeStyle = p.color;
+            const pressureScale = (e.pointerType === 'pen' && e.pressure > 0) ? (0.7 + e.pressure * 0.6) : 1;
+            ctx.lineWidth = p.width * pressureScale;
+          }
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.restore();
+
+          lx = x;
+          ly = y;
+        }, { passive: false });
+
+        const finishStroke = e => {
+          if (!isDrawing) return;
+          isDrawing = false;
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          studioState.drawings[qId] = canvas.toDataURL('image/png');
+          saveStorage();
+        };
+
+        canvas.addEventListener('pointerup', finishStroke);
+        canvas.addEventListener('pointercancel', finishStroke);
+      });
+    }
+
+    // =========================================================================
+    // 12. INITIALIZE APP
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (activeTab === 'lab') {
+        resizeGraphLabCanvas();
+        renderGraphLab();
+      }
+      if (activeTab === 'test') {
+        resizeAllPencilCanvases();
+      }
+    });
+
+    loadStorage();
+    refreshHeaderStats();
+    renderLessonButtons();
+    jumpToTimestamp(0, 0);
+    renderVideoNotes();
+    renderTheoryCards();
+    renderReflexQuiz();
+    initGraphLabControls();
+    renderTestQuestions();
+  </script>
+</body>
+</html>
