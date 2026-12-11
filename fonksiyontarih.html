@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fonksiyonların Tarihi - Shorts Animasyonu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      background-color: #05070d;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    #wrapper {
+      position: relative;
+      height: 100vh;
+      aspect-ratio: 9 / 16;
+      max-width: 100vw;
+      background: #080c17;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 12, 23, 0.86);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px;
+      text-align: center;
+      z-index: 10;
+      transition: opacity 0.3s ease;
+    }
+    #overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      color: #f8fafc;
+      font-size: 26px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+    p {
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 28px;
+      max-width: 300px;
+    }
+    button {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45);
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <div id="wrapper">
+    <canvas id="stage" width="1080" height="1920"></canvas>
+    <div id="overlay">
+      <div class="badge">9:16 SHORTS MODU • 58 SN</div>
+      <h1>Fonksiyonların Gizli Tarihi</h1>
+      <p>Başlat'a bastığında 3 saniyelik geri sayım başlar ve arayüz gizlenir. iPad ekran kaydını başlatıp tam ekran kaydedebilirsin.</p>
+      <button id="startBtn">▶ Animasyonu Başlat</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const overlay = document.getElementById("overlay");
+    const startBtn = document.getElementById("startBtn");
+
+    const W = 1080;
+    const H = 1920;
+    const TOTAL_DURATION = 58.0;
+
+    let state = "idle"; // idle | countdown | playing | finished
+    let countdownVal = 3.0;
+    let elapsed = 0;
+    let lastTime = 0;
+
+    // Dirichlet rastgele ama sabit noktalar (titreşim efektli)
+    const dirichletDots = Array.from({ length: 140 }, (_, i) => ({
+      x: 160 + (i / 140) * 760,
+      isRational: i % 2 === 0,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function clamp(v, min = 0, max = 1) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function easeOutCubic(t) {
+      t = clamp(t);
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOut(t) {
+      t = clamp(t);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function segProgress(t, start, end) {
+      return clamp((t - start) / (end - start));
+    }
+
+    function drawBackground(t) {
+      ctx.fillStyle = "#080c17";
+      ctx.fillRect(0, 0, W, H);
+
+      // Hafif hareketli matematiksel ızgara
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+      ctx.lineWidth = 2;
+      const step = 90;
+      const offset = (t * 12) % step;
+      for (let x = offset; x < W; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = offset; y < H; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      // Üstte ince ilerleme çubuğu
+      const pct = clamp(t / TOTAL_DURATION);
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillRect(60, 56, W - 120, 8);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(60, 56, (W - 120) * pct, 8);
+    }
+
+    function drawHeader(tag, title, subtitle, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Etiket kutusu
+      ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+      ctx.lineWidth = 2;
+      roundRect(ctx, 90, 130, 380, 56, 28, true, true);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "700 26px -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(tag, 122, 167);
+
+      // Ana Başlık
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 62px -apple-system, sans-serif";
+      ctx.fillText(title, 90, 275);
+
+      // Alt başlık
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 34px -apple-system, sans-serif";
+      wrapText(ctx, subtitle, 90, 340, W - 180, 46);
+
+      ctx.restore();
+    }
+
+    function drawBottomCard(text, accentColor, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 3;
+      roundRect(ctx, 80, 1520, W - 160, 230, 32, true, true);
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "600 36px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      wrapTextCenter(ctx, text, W / 2, 1600, W - 240, 50);
+      ctx.restore();
+    }
+
+    // SAHNE 1: LİSE MÜFREDATI (0 - 10 sn)
+    function renderScene1(t) {
+      const p = segProgress(t, 0, 10);
+      const fade = p < 0.1 ? p / 0.1 : p > 0.9 ? (1 - p) / 0.1 : 1;
+
+      drawHeader(
+        "1. LİSE MÜFREDATI",
+        "Klasik Fonksiyon",
+        "Her girdiyi yalnızca tek bir çıktıya götüren kural makinesi: f : A → B",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // A ve B Kümeleri
+      const setP = easeOutCubic(segProgress(t, 0.5, 3.0));
+      drawEllipseSet(280, 680, 150, 240, "A (Tanım)", "#38bdf8", setP);
+      drawEllipseSet(800, 680, 150, 240, "B (Değer)", "#34d399", setP);
+
+      const inputs = ["1", "2", "3"];
+      const outputs = ["1", "4", "9"];
+      const arrowP = easeInOut(segProgress(t, 2.2, 5.2));
+
+      inputs.forEach((val, idx) => {
+        const y = 580 + idx * 100;
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 42px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(val, 280, y + 14);
+        ctx.fillText(outputs[idx], 800, y + 14);
+
+        const itemArrow = clamp(arrowP * 3 - idx * 0.7);
+        if (itemArrow > 0) {
+          drawArrow(340, y, 340 + (740 - 340) * itemArrow, y, "#fbbf24", 5);
+        }
+      });
+
+      // Alt kısımda f(x) = x^2 parabolü
+      const graphP = easeInOut(segProgress(t, 4.5, 8.5));
+      drawAxes(540, 1260, 340, 190);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "700 40px -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("f(x) = x²", 640, 1080);
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      const maxX = -1 + 2 * graphP;
+      for (let x = -1; x <= maxX; x += 0.02) {
+        const px = 540 + x * 220;
+        const py = 1260 - (x * x) * 180;
+        if (x === -1) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      drawBottomCard(
+        "Lisede fonksiyonu düzgün eğriler ve formüllerle tanırız. Peki bu fikir nasıl doğdu?",
+        "#38bdf8",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // SAHNE 2: LEIBNIZ VE EULER (10 - 20 sn)
+    function renderScene2(t) {
+      const p = segProgress(t, 10, 20);
+      const fade = p < 0.1 ? p / 0.1 : p > 0.9 ? (1 - p) / 0.1 : 1;
+
+      drawHeader(
+        "2. TARİHİN İLK ADIMI",
+        "Leibniz & Euler",
+        "17. ve 18. yüzyılda matematiksel dilin doğuşu",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // 1673 Leibniz Kartı
+      const p1 = easeOutCubic(segProgress(t, 10.5, 13.0));
+      ctx.save();
+      ctx.translate(0, (1 - p1) * 60);
+      ctx.globalAlpha = fade * p1;
+      ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 90, 490, W - 180, 310, 28, true, true);
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 34px -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("1673 • Gottfried Wilhelm Leibniz", 135, 560);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "500 33px -apple-system, sans-serif";
+      wrapText(
+        ctx,
+        "Bir eğri üzerindeki değişimleri anlatmak için Latince 'functio' (işlev) kelimesini ilk kez kullandı.",
+        135,
+        625,
+        W - 270,
+        46
+      );
+      ctx.restore();
+
+      // 1734 Euler ve dev f(x) gösterimi
+      const p2 = easeOutCubic(segProgress(t, 13.5, 16.5));
+      ctx.save();
+      ctx.translate(0, (1 - p2) * 60);
+      ctx.globalAlpha = fade * p2;
+      ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 90, 860, W - 180, 560, 28, true, true);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "800 34px -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("1734 • Leonhard Euler", 135, 930);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "500 33px -apple-system, sans-serif";
+      wrapText(
+        ctx,
+        "Uzun cümleler yerine tek bir sembol icat ederek matematiğin hızını değiştirdi:",
+        135,
+        995,
+        W - 270,
+        46
+      );
+
+      // Parlayan f(x)
+      const pulse = 1 + Math.sin(t * 5) * 0.04;
+      ctx.save();
+      ctx.translate(W / 2, 1260);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "900 170px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.shadowColor = "rgba(52, 211, 153, 0.55)";
+      ctx.shadowBlur = 35;
+      ctx.fillText("f(x)", 0, 50);
+      ctx.restore();
+      ctx.restore();
+
+      drawBottomCard(
+        "O dönem herkes fonksiyonun mutlaka tek ve pürüzsüz bir formül olması gerektiğini sanıyordu.",
+        "#fbbf24",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // SAHNE 3: FOURIER SERİLERİ (20 - 32 sn)
+    function renderScene3(t) {
+      const p = segProgress(t, 20, 32);
+      const fade = p < 0.08 ? p / 0.08 : p > 0.92 ? (1 - p) / 0.08 : 1;
+
+      drawHeader(
+        "3. BÜYÜK KRİZ (1807)",
+        "Fourier Devrimi",
+        "Pürüzsüz sinüs dalgaları toplanırsa köşeli bir şekil çıkabilir mi?",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      const waveProgress = segProgress(t, 21.0, 29.5);
+      const harmonics = Math.max(1, Math.floor(1 + waveProgress * 22));
+
+      // Koordinat alanı
+      ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
+      roundRect(ctx, 80, 480, W - 160, 760, 32, true, false);
+
+      const centerY = 860;
+      const amp = 210;
+
+      // Hedef kare dalga (kesikli)
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.setLineDash([12, 12]);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let px = 140; px <= W - 140; px += 4) {
+        const theta = ((px - 140) / (W - 280)) * Math.PI * 2;
+        const targetY = centerY - (Math.sin(theta) >= 0 ? amp : -amp);
+        if (px === 140) ctx.moveTo(px, targetY);
+        else ctx.lineTo(px, targetY);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Fourier toplam eğrisi
+      ctx.strokeStyle = "#fb7185";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      for (let px = 140; px <= W - 140; px += 3) {
+        const theta = ((px - 140) / (W - 280)) * Math.PI * 2 - t * 1.4;
+        let sum = 0;
+        for (let k = 0; k < harmonics; k++) {
+          const n = 2 * k + 1;
+          sum += (4 / (Math.PI * n)) * Math.sin(n * theta);
+        }
+        const py = centerY - sum * amp;
+        if (px === 140) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Terim sayacı
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "800 40px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`Eklenen Sinüs Dalgası Sayısı: ${harmonics}`, W / 2, 1330);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 32px -apple-system, sans-serif";
+      ctx.fillText("f(x) = (4/π) · [ sin(x) + sin(3x)/3 + sin(5x)/5 + ... ]", W / 2, 1395);
+
+      drawBottomCard(
+        "Joseph Fourier, kırık ve köşeli grafiklerin bile fonksiyon olduğunu kanıtlayarak matematiği sarstı!",
+        "#fb7185",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // SAHNE 4: DIRICHLET FONKSİYONU (32 - 44 sn)
+    function renderScene4(t) {
+      const p = segProgress(t, 32, 44);
+      const fade = p < 0.08 ? p / 0.08 : p > 0.92 ? (1 - p) / 0.08 : 1;
+
+      drawHeader(
+        "4. CANAVAR FONKSİYON",
+        "Dirichlet (1829)",
+        "Kalemi kaldırmadan çizilmesi imkânsız, hiçbir yerde sürekli olmayan kural",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // Parçalı kural kutusu
+      ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 90, 470, W - 180, 230, 28, true, true);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 40px Georgia, serif";
+      ctx.textAlign = "left";
+      ctx.fillText("D(x) =  1 ,   x ∈ ℚ  (Rasyonel ise)", 150, 560);
+      ctx.fillText("D(x) =  0 ,   x ∉ ℚ  (İrrasyonel ise)", 150, 640);
+
+      // Grafik alanı
+      const y1 = 920;
+      const y0 = 1260;
+
+      ctx.strokeStyle = "rgba(255,255,255,0.2)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(130, y0);
+      ctx.lineTo(W - 130, y0);
+      ctx.moveTo(150, 820);
+      ctx.lineTo(150, 1340);
+      ctx.stroke();
+
+      ctx.fillStyle = "#34d399";
+      ctx.font = "700 34px -apple-system, sans-serif";
+      ctx.fillText("y = 1", 95, y1 + 10);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText("y = 0", 95, y0 + 10);
+
+      // Noktaların belirmesi
+      const reveal = easeOutCubic(segProgress(t, 33.5, 38.5));
+      const visibleCount = Math.floor(dirichletDots.length * reveal);
+
+      for (let i = 0; i < visibleCount; i++) {
+        const d = dirichletDots[i];
+        const py = d.isRational ? y1 : y0;
+        const glow = 0.6 + 0.4 * Math.sin(t * 8 + d.phase);
+        ctx.fillStyle = d.isRational
+          ? `rgba(52, 211, 153, ${glow})`
+          : `rgba(56, 189, 248, ${glow})`;
+        ctx.beginPath();
+        ctx.arc(d.x, py, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Sıçrayan tarayıcı çizgi
+      const scanX = 160 + ((t * 140) % 760);
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.6)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(scanX, 850);
+      ctx.lineTo(scanX, 1310);
+      ctx.stroke();
+
+      drawBottomCard(
+        "Grafiği çizilemese bile her x için tek bir sonuç ürettiği için o kusursuz bir fonksiyondur!",
+        "#a855f7",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // SAHNE 5: CANTOR SONSUZLUK İSPATI (44 - 58 sn)
+    function renderScene5(t) {
+      const p = segProgress(t, 44, 58);
+      const fade = p < 0.08 ? p / 0.08 : 1;
+
+      drawHeader(
+        "5. GÖRSEL İSPAT (1874)",
+        "Cantor ve Sonsuzluk",
+        "Birebir ve örten fonksiyon ile parçanın bütüne eşit olduğunu kanıtlamak",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // Fonksiyon kuralı
+      ctx.fillStyle = "rgba(52, 211, 153, 0.14)";
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 260, 465, 560, 95, 24, true, true);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "800 46px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("f(n) = 2n", W / 2, 528);
+
+      // Üst satır: Doğal Sayılar N
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 32px -apple-system, sans-serif";
+      ctx.fillText("TÜM DOĞAL SAYILAR (ℕ)", W / 2, 650);
+
+      // Alt satır: Çift Sayılar 2N
+      ctx.fillText("ÇİFT DOĞAL SAYILAR (2ℕ)", W / 2, 1170);
+
+      const nums = [1, 2, 3, 4, 5];
+      const startX = 180;
+      const gap = 180;
+      const matchP = easeInOut(segProgress(t, 46.0, 52.5));
+
+      nums.forEach((n, i) => {
+        const cx = startX + i * gap;
+
+        // Üst kutu (n)
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 4;
+        roundRect(ctx, cx - 55, 690, 110, 110, 22, true, true);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 46px -apple-system, sans-serif";
+        ctx.fillText(String(n), cx, 760);
+
+        // Alt kutu (2n)
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#fbbf24";
+        roundRect(ctx, cx - 55, 1000, 110, 110, 22, true, true);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText(String(n * 2), cx, 1070);
+
+        // Birebir eşleme oku
+        const stepArrow = clamp(matchP * 5 - i * 0.75);
+        if (stepArrow > 0) {
+          drawArrow(cx, 815, cx, 815 + (985 - 815) * stepArrow, "#34d399", 6);
+        }
+      });
+
+      // Sonsuzluk vurgusu
+      const infP = easeOutCubic(segProgress(t, 52.5, 55.0));
+      if (infP > 0) {
+        ctx.save();
+        ctx.globalAlpha = fade * infP;
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 48px -apple-system, sans-serif";
+        ctx.fillText("|ℕ|  =  |2ℕ|  =  ℵ₀", W / 2, 1340);
+        ctx.fillStyle = "#34d399";
+        ctx.font = "600 32px -apple-system, sans-serif";
+        ctx.fillText("Hiçbir eleman açıkta kalmaz: İki sonsuzluk birbirine eşittir!", W / 2, 1405);
+        ctx.restore();
+      }
+
+      drawBottomCard(
+        "Lisedeki birebir-örten fonksiyon kuralı, sonsuzlukların boyutunu ölçen anahtara dönüştü!",
+        "#34d399",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // Yardımcı Çizim Fonksiyonları
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function drawEllipseSet(cx, cy, rx, ry, label, color, progress) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2 * progress);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.font = "700 32px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, cx, cy - ry - 26);
+      ctx.restore();
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, width) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const head = 18;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawAxes(ox, oy, halfW, h) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.5)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(ox - halfW, oy);
+      ctx.lineTo(ox + halfW, oy);
+      ctx.moveTo(ox, oy + 40);
+      ctx.lineTo(ox, oy - h);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    function wrapTextCenter(ctx, text, cx, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), cx, y);
+          line = words[n] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), cx, y);
+    }
+
+    function renderCountdown() {
+      drawBackground(0);
+      ctx.fillStyle = "rgba(8, 12, 23, 0.7)";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "800 38px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("KAYIT BAŞLIYOR...", W / 2, H / 2 - 140);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "900 220px -apple-system, sans-serif";
+      ctx.fillText(Math.ceil(countdownVal), W / 2, H / 2 + 70);
+    }
+
+    function loop(now) {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      if (state === "countdown") {
+        countdownVal -= dt;
+        renderCountdown();
+        if (countdownVal <= 0) {
+          state = "playing";
+          elapsed = 0;
+        }
+      } else if (state === "playing") {
+        elapsed += dt;
+        drawBackground(elapsed);
+
+        if (elapsed < 10) renderScene1(elapsed);
+        else if (elapsed < 20) renderScene2(elapsed);
+        else if (elapsed < 32) renderScene3(elapsed);
+        else if (elapsed < 44) renderScene4(elapsed);
+        else if (elapsed <= TOTAL_DURATION) renderScene5(elapsed);
+        else {
+          state = "finished";
+          overlay.classList.remove("hidden");
+          startBtn.textContent = "↻ Tekrar Oynat";
+        }
+      } else if (state === "idle") {
+        drawBackground(0);
+        renderScene1(3.5);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    startBtn.addEventListener("click", () => {
+      overlay.classList.add("hidden");
+      countdownVal = 3.0;
+      state = "countdown";
+    });
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
