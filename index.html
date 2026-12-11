@@ -1,0 +1,3417 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AYT Fizik: Düzgün Çembersel Hareket Çalışma Stüdyosu</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #151f32;
+      --bg-card-alt: #101827;
+      --bg-input: #090e1a;
+      --border: #26354d;
+      --border-light: #3b4f70;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --sky: #38bdf8;
+      --sky-dark: #0284c7;
+      --amber: #f59e0b;
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.13);
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.13);
+      --purple: #c084fc;
+      --radius: 14px;
+      --shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.58;
+      overflow-x: hidden;
+    }
+
+    body.scroll-locked {
+      overflow: hidden !important;
+      height: 100vh;
+    }
+
+    /* HTML/CSS PURE MATH TYPOGRAPHY (NO RAW LATEX) */
+    .vec {
+      display: inline-block;
+      position: relative;
+      font-style: italic;
+      font-weight: 700;
+      padding-top: 4px;
+    }
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72em;
+      font-style: normal;
+      line-height: 1;
+      color: inherit;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      line-height: 1.15;
+    }
+    .frac > .num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 5px 2px;
+      display: block;
+    }
+    .frac > .den {
+      padding: 2px 5px 0;
+      display: block;
+    }
+
+    .sqrt {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+    .sqrt-sym {
+      font-size: 1.25em;
+      line-height: 1;
+      margin-right: 1px;
+    }
+    .sqrt-body {
+      border-top: 2px solid currentColor;
+      padding: 1px 4px 0 3px;
+      display: inline-block;
+    }
+
+    /* TOP HEADER */
+    .app-header {
+      background: linear-gradient(180deg, #111a2e 0%, #0b1120 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--sky), #2563eb);
+      color: #0b1120;
+      font-weight: 900;
+      font-size: 0.86rem;
+      padding: 8px 11px;
+      border-radius: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-title h1 {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .brand-title p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      min-width: 82px;
+    }
+
+    .stat-pill span.lbl {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-pill span.val {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--sky);
+    }
+
+    .stat-pill.warn span.val { color: var(--red); }
+    .stat-pill.amber span.val { color: var(--amber); }
+    .stat-pill.green span.val { color: var(--green); }
+
+    .btn-setup {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--sky);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-setup:hover {
+      background: var(--sky);
+      color: #0b1120;
+    }
+
+    /* NAVIGATION TABS */
+    .nav-wrapper {
+      max-width: 1400px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: var(--bg-card-alt);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 11px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #ffffff;
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+    }
+
+    /* MAIN CONTAINER */
+    .main-container {
+      max-width: 1400px;
+      margin: 18px auto 52px;
+      padding: 0 20px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--sky);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    /* =========================================================
+       TAB 1: VIDEO LESSON STUDIO (ALTUĞ GÜNEŞ)
+       ========================================================= */
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .lesson-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .lesson-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 0.81rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .lesson-btn:hover {
+      border-color: var(--sky);
+      color: var(--text-main);
+    }
+
+    .lesson-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--sky);
+      color: #ffffff;
+    }
+
+    .iframe-box {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .iframe-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .yt-action-bar {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 11px;
+      background: rgba(11, 17, 32, 0.78);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .yt-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      flex: 1 1 260px;
+    }
+
+    .btn-yt-external {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e11d48;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-yt-external:hover {
+      background: #be123c;
+    }
+
+    .ts-section {
+      margin-top: 14px;
+    }
+
+    .ts-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .ts-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ts-chip {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #fcd34d;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .ts-chip:hover, .ts-chip.active {
+      background: var(--amber);
+      color: #0b1120;
+    }
+
+    .note-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-stamp-preview {
+      font-size: 0.76rem;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .note-row-inputs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .note-min-input {
+      width: 110px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--amber);
+      font-weight: 800;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+    }
+
+    .note-textarea {
+      width: 100%;
+      min-height: 92px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-main);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      resize: vertical;
+    }
+
+    .note-textarea:focus, .note-min-input:focus {
+      outline: none;
+      border-color: var(--sky);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--sky), #2563eb);
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .notes-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .note-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .note-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .note-tag {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--amber);
+    }
+
+    .btn-del-note {
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--red);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .note-body {
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+
+    /* =========================================================
+       TAB 2: DETAILED THEORY, LARGE FORMULAS, GLOSSARY & DIAGRAMS
+       ========================================================= */
+    .trap-filter-bar {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(239, 68, 68, 0.14));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: #fef3c7;
+    }
+
+    .toggle-switch {
+      width: 50px;
+      height: 28px;
+      background: #334155;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+    }
+
+    input[type="checkbox"]:checked + .toggle-switch {
+      background: var(--amber);
+    }
+
+    input[type="checkbox"]:checked + .toggle-switch::after {
+      transform: translateX(22px);
+    }
+
+    .theory-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .regular-block {
+      display: block;
+    }
+
+    body.traps-only .regular-block {
+      display: none;
+    }
+
+    .theory-prose {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .formula-visual-split {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+
+    .formula-card-inner {
+      background: var(--bg-input);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .big-formula-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--sky);
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.28);
+    }
+
+    .formula-pill {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 6px 12px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .formula-pill.amber {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .formula-pill.green {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .symbol-glossary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 7px 14px;
+      font-size: 0.83rem;
+      color: #e2e8f0;
+    }
+
+    .sym-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .sym-key {
+      color: var(--amber);
+      font-weight: 800;
+      font-size: 0.92rem;
+      min-width: 28px;
+    }
+
+    .svg-diagram-box {
+      background: #080d18;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-diagram-caption {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .trap-box {
+      background: var(--red-bg);
+      border-left: 4px solid var(--red);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #fecaca;
+    }
+
+    .trap-box strong.trap-head {
+      color: #fca5a5;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* TRUE / FALSE REFLEX DRILL */
+    .tf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tf-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tf-statement {
+      font-size: 0.89rem;
+      font-weight: 600;
+      flex: 1 1 320px;
+    }
+
+    .tf-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-tf {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-tf.selected-true { background: var(--green); color: #0b1120; border-color: var(--green); }
+    .btn-tf.selected-false { background: var(--red); color: #0b1120; border-color: var(--red); }
+
+    .tf-feedback {
+      width: 100%;
+      font-size: 0.83rem;
+      padding: 9px 11px;
+      border-radius: 8px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .tf-feedback.show { display: block; }
+    .tf-feedback.ok { background: var(--green-bg); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .tf-feedback.bad { background: var(--red-bg); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.35); }
+
+    /* =========================================================
+       TAB 3: HIGH-DETAIL INTERACTIVE PHYSICS LAB
+       ========================================================= */
+    .lab-scenarios {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .lab-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 11px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .lab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--sky);
+      color: #ffffff;
+    }
+
+    .lab-stage {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sim-canvas-wrap {
+      background: #070b14;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 440px;
+      display: block;
+    }
+
+    .control-group {
+      margin-bottom: 13px;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--sky);
+    }
+
+    .layer-checks {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: var(--bg-input);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .layer-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .angle-chip-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .ang-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .ang-btn.active {
+      background: var(--sky);
+      color: #0b1120;
+      border-color: var(--sky);
+    }
+
+    .readout-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      margin-top: 10px;
+      line-height: 1.55;
+    }
+
+    .btn-cut {
+      width: 100%;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.92rem;
+      padding: 12px;
+      border: 1px solid rgba(252, 165, 165, 0.4);
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);
+    }
+
+    /* =========================================================
+       TAB 4: TEST & APPLE PENCIL DRAWING BOARD
+       ========================================================= */
+    .test-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--sky);
+      color: #0b1120;
+      border-color: var(--sky);
+    }
+
+    .q-nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .q-num-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .q-num-btn.active { border-color: var(--sky); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+    .q-num-btn.solved-ok { background: rgba(16, 185, 129, 0.25); border-color: var(--green); color: #a7f3d0; }
+    .q-num-btn.solved-err { background: rgba(239, 68, 68, 0.25); border-color: var(--red); color: #fecaca; }
+
+    .split-workspace {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .question-text {
+      font-size: 0.94rem;
+      color: #f1f5f9;
+      margin-bottom: 14px;
+      line-height: 1.65;
+    }
+
+    .q-diagram-box {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text-main);
+      text-align: left;
+      font-size: 0.89rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.16s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--sky);
+    }
+
+    .choice-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--sky);
+      flex-shrink: 0;
+    }
+
+    .choice-btn.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #d1fae5;
+    }
+
+    .choice-btn.correct .choice-letter {
+      background: var(--green);
+      color: #0b1120;
+    }
+
+    .choice-btn.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #fee2e2;
+    }
+
+    .choice-btn.wrong .choice-letter {
+      background: var(--red);
+      color: #0b1120;
+    }
+
+    .feedback-panel {
+      margin-top: 14px;
+      border-radius: 12px;
+      padding: 14px;
+      display: none;
+    }
+
+    .feedback-panel.show { display: block; }
+    .feedback-panel.ok { background: var(--green-bg); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .feedback-panel.err { background: var(--red-bg); border: 1px solid rgba(248, 113, 113, 0.4); }
+
+    .xray-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0;
+    }
+
+    .xray-btn {
+      background: #1e293b;
+      border: 1px solid #64748b;
+      color: #f8fafc;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .xray-btn.active {
+      background: var(--amber);
+      color: #0b1120;
+      border-color: var(--amber);
+    }
+
+    .btn-twin-launch {
+      margin-top: 8px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 9px 13px;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    /* APPLE PENCIL DRAWING BOARD */
+    .pencil-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pencil-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pen-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pen-btn.active {
+      border-color: var(--sky);
+      background: rgba(56, 189, 248, 0.2);
+      color: #ffffff;
+    }
+
+    .pen-btn.palm-active {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
+    }
+
+    .pen-btn.lock-active {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.24);
+      color: #fde68a;
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .canvas-touch-shield {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      background-color: #090e1a;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      overflow: hidden;
+      touch-action: none !important;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #drawCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none !important;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .canvas-footer-hint {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* MODAL & TOAST */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-box h2 {
+      font-size: 1.12rem;
+      margin-bottom: 12px;
+      color: var(--sky);
+    }
+
+    .modal-steps {
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      border: 1px solid var(--sky);
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      z-index: 120;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      .video-grid,
+      .formula-visual-split,
+      .lab-stage,
+      .split-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .lab-scenarios {
+        grid-template-columns: 1fr;
+      }
+      .canvas-touch-shield {
+        height: 360px;
+      }
+      .big-formula-row {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge">AYT</div>
+        <div class="brand-title">
+          <h1>AYT Fizik &gt; Düzgün Çembersel Hareket</h1>
+          <p>Altuğ Güneş Video Dersleri • Görsel Konu Özeti • İnteraktif Laboratuvar • Apple Pencil Stüdyosu</p>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill">
+          <span class="lbl">Çözülen Soru</span>
+          <span class="val" id="statSolved">0/12</span>
+        </div>
+        <div class="stat-pill warn">
+          <span class="lbl">Hata Röntgeni</span>
+          <span class="val" id="statXray">0 Kayıt</span>
+        </div>
+        <div class="stat-pill amber">
+          <span class="lbl">Tekrar Kutusu</span>
+          <span class="val" id="statReview">0 Soru</span>
+        </div>
+        <div class="stat-pill green">
+          <span class="lbl">Video Notu</span>
+          <span class="val" id="statNotes">0 Not</span>
+        </div>
+        <button class="btn-setup" onclick="toggleSetupModal(true)">GitHub Pages &amp; iPad Kurulumu</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4 MAIN TABS -->
+  <nav class="nav-wrapper">
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="tabVideo" onclick="switchTab('tabVideo', this)">🎬 1. Video Ders Stüdyosu</button>
+      <button class="nav-tab" data-tab="tabTheory" onclick="switchTab('tabTheory', this)">📘 2. Konu, Formül &amp; Tuzaklar</button>
+      <button class="nav-tab" data-tab="tabLab" onclick="switchTab('tabLab', this)">⚛️ 3. Fizik Laboratuvarı</button>
+      <button class="nav-tab" data-tab="tabTest" onclick="switchTab('tabTest', this)">✍️ 4. Kalemli Test &amp; İkizler</button>
+    </div>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main-container">
+
+    <!-- =========================================================
+         1. SEKME: VİDEO DERS STÜDYOSU (ALTUĞ GÜNEŞ YOUTUBE)
+         ========================================================= -->
+    <section id="tabVideo" class="tab-panel active">
+      <div class="video-grid">
+        <!-- Left: Video Player & Timestamps -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎬 Altuğ Güneş Fizik — Düzgün Çembersel Hareket Oynatma Listesi</div>
+            <span class="badge" id="activeLessonBadge">Bölüm 1 / 5</span>
+          </div>
+
+          <div class="lesson-pills" id="lessonPills"></div>
+
+          <div class="iframe-box">
+            <iframe
+              id="ytPlayerFrame"
+              src="https://www.youtube.com/embed/n2DXXBO-kkk?start=0&rel=0"
+              title="Altuğ Güneş AYT Fizik Düzgün Çembersel Hareket"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+
+          <div class="yt-action-bar">
+            <div class="yt-hint">
+              <strong>İpucu:</strong> Uygulama içi önizleme pencerelerinde güvenlik kısıtı nedeniyle <em>Hata 153</em> görünürse, sağdaki kırmızı butonla seçtiğin <strong>tam saniyeden</strong> iPad YouTube uygulamasını doğrudan açabilirsin.
+            </div>
+            <a id="ytExternalLink" class="btn-yt-external" href="https://www.youtube.com/watch?v=n2DXXBO-kkk&t=0s" target="_blank" rel="noopener noreferrer">
+              YouTube Uygulamasında (00:00) Tam Saniyeden Aç ↗
+            </a>
+          </div>
+
+          <div class="ts-section">
+            <span class="ts-label">⏱️ Saniye Atlama Butonları (Konu Başlığına Tıkla ve O Saniyeye Git):</span>
+            <div class="ts-chips" id="tsChips"></div>
+          </div>
+        </div>
+
+        <!-- Right: Personal Video Minute Notes -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📝 Kişisel Video Dakika Notlarım</div>
+            <span class="badge badge-amber">Cihaz Hafızasına Kaydedilir</span>
+          </div>
+
+          <div class="note-form">
+            <div class="note-stamp-preview" id="noteStampPreview">
+              Aktif Ders: 18. Periyot ve Frekans • [00:00 Giriş]
+            </div>
+            <div class="note-row-inputs">
+              <input type="text" id="noteCustomMin" class="note-min-input" placeholder="04:15" value="00:00" />
+              <span style="font-size:0.78rem; color:var(--text-muted); align-self:center;">Dakika bilgisini düzenleyebilirsin</span>
+            </div>
+            <textarea id="noteInput" class="note-textarea" placeholder="Örn: Düşey düzlemde en üst noktadan geçebilmek için ip gerilmesi T ≥ 0 alınır, hız sıfır alınmaz!"></textarea>
+            <button class="btn-primary" onclick="saveLessonNote()">+ Dakika Notunu Kaydet</button>
+          </div>
+
+          <div class="notes-list" id="notesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. SEKME: KONU ANLATIMI, BÜYÜK FORMÜLLER, SEMBOLLER & SVG
+         ========================================================= -->
+    <section id="tabTheory" class="tab-panel">
+      <div class="trap-filter-bar">
+        <label class="toggle-label">
+          <input type="checkbox" id="trapOnlyToggle" style="display:none" onchange="toggleTrapsOnly(this.checked)" />
+          <span class="toggle-switch"></span>
+          <span>🎯 Sadece ÖSYM Tuzaklarını Göster</span>
+        </label>
+        <span class="badge badge-amber">Hızlı Tekrar &amp; Tuzak Tarama Modu</span>
+      </div>
+
+      <div class="theory-stack">
+
+        <!-- KART 1: PERİYOT, FREKANS, ÇİZGİSEL VE AÇISAL HIZ -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">1. Periyot, Frekans, Çizgisel ve Açısal Hız</div>
+            <span class="badge">Temel Kinematik</span>
+          </div>
+
+          <div class="regular-block">
+            <p class="theory-prose">
+              Sabit büyüklükteki hızla çembersel yörüngede dolanan cismin <strong>1 tam tur atması için geçen süreye periyot (T)</strong>, <strong>1 saniyedeki tur sayısına ise frekans (f)</strong> denir. Periyot ile frekansın çarpımı daima 1'e eşittir. Cisim çember yayı üzerinde yol alırken yarıçap vektörü de merkezde belirli bir <strong>θ</strong> açısı tarar; birim zamanda taranan açıya <strong>açısal sürat (ω)</strong> denir.
+            </p>
+
+            <div class="formula-visual-split">
+              <div class="formula-card-inner">
+                <div class="big-formula-row">
+                  <span class="formula-pill">T · f = 1</span>
+                  <span class="formula-pill">
+                    v =
+                    <span class="frac"><span class="num">2πr</span><span class="den">T</span></span>
+                    = 2πrf
+                  </span>
+                  <span class="formula-pill amber">
+                    ω =
+                    <span class="frac"><span class="num">2π</span><span class="den">T</span></span>
+                    = 2πf
+                  </span>
+                  <span class="formula-pill green">v = ω · r</span>
+                </div>
+
+                <div class="symbol-glossary">
+                  <div class="sym-item"><span class="sym-key">v</span><span>= Çizgisel sürat (m/s)</span></div>
+                  <div class="sym-item"><span class="sym-key">r</span><span>= Yörünge yarıçapı (m)</span></div>
+                  <div class="sym-item"><span class="sym-key">T</span><span>= Periyot, 1 tam tur süresi (s)</span></div>
+                  <div class="sym-item"><span class="sym-key">f</span><span>= Frekans, saniyedeki tur sayısı (s<sup>-1</sup> veya Hz)</span></div>
+                  <div class="sym-item"><span class="sym-key">ω</span><span>= Açısal sürat (rad/s)</span></div>
+                  <div class="sym-item"><span class="sym-key">θ</span><span>= Yarıçap vektörünün taradığı açı (rad)</span></div>
+                </div>
+              </div>
+
+              <!-- SVG Diagram 1 -->
+              <div class="svg-diagram-box">
+                <svg width="260" height="190" viewBox="0 0 260 190">
+                  <defs>
+                    <marker id="arrSky" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="arrAmber" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#f59e0b" />
+                    </marker>
+                    <marker id="arrGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#34d399" />
+                    </marker>
+                  </defs>
+                  <!-- Orbit -->
+                  <circle cx="120" cy="100" r="64" fill="none" stroke="#334155" stroke-width="2.2" stroke-dasharray="5 4" />
+                  <!-- Center O -->
+                  <circle cx="120" cy="100" r="4" fill="#f8fafc" />
+                  <text x="105" y="114" fill="#cbd5e1" font-size="12" font-weight="bold">O</text>
+                  <!-- Initial radius -->
+                  <line x1="120" y1="100" x2="184" y2="100" stroke="#475569" stroke-width="1.5" />
+                  <!-- Active radius vector r -->
+                  <line x1="120" y1="100" x2="165" y2="55" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrGreen)" />
+                  <text x="132" y="72" fill="#34d399" font-size="13" font-weight="bold">r⃗</text>
+                  <!-- Angle theta -->
+                  <path d="M 145 100 A 25 25 0 0 0 138 82" fill="none" stroke="#f59e0b" stroke-width="2" />
+                  <text x="148" y="93" fill="#f59e0b" font-size="12" font-weight="bold">θ</text>
+                  <!-- Angular velocity arc -->
+                  <path d="M 96 62 A 44 44 0 0 0 78 92" fill="none" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrAmber)" />
+                  <text x="64" y="72" fill="#f59e0b" font-size="13" font-weight="bold">ω</text>
+                  <!-- Object & Tangential Velocity v -->
+                  <circle cx="165" cy="55" r="7" fill="#f59e0b" />
+                  <line x1="165" y1="55" x2="122" y2="12" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arrSky)" />
+                  <text x="103" y="20" fill="#38bdf8" font-size="13" font-weight="bold">v⃗ (Teğet)</text>
+                  <!-- Right Angle symbol -->
+                  <polyline points="157,63 150,56 158,48" fill="none" stroke="#94a3b8" stroke-width="1.4" />
+                </svg>
+                <div class="svg-diagram-caption">Çizgisel hız (v⃗) daima yarıçapa (r⃗) diktir.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="trap-box">
+            <strong class="trap-head">⚠️ ÖSYM Tuzağı — Vektörel ve Skaler Büyüklük Ayrımı:</strong>
+            Düzgün çembersel harekette cismin <u>çizgisel sürati (v)</u> ve <u>açısal hız vektörü (<span class="vec">ω</span>)</u> sabittir; ancak <strong>çizgisel hız vektörü (<span class="vec">v</span>)</strong> yönü her an değiştiği için <u>değişkendir</u>! Ayrıca açısal hız vektörünün yönü sağ el kuralıyla bulunur ve dönme düzlemine daima diktir.
+          </div>
+        </div>
+
+        <!-- KART 2: MERKEZCİL İVME VE MERKEZCİL KUVVET -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">2. Merkezcil İvme ve Merkezcil Kuvvet</div>
+            <span class="badge">Dinamik</span>
+          </div>
+
+          <div class="regular-block">
+            <p class="theory-prose">
+              Çizgisel hız vektörünün yönü sürekli değiştiği için cisim ivmeli hareket yapar. Bu ivme daima çemberin merkezine doğru yöneldiği için <strong>merkezcil ivme (<span class="vec">a</span><sub>m</sub>)</strong> adını alır. Newton'un ikinci yasasına göre cisme etki eden net kuvvet de merkez yönündedir ve <strong>merkezcil kuvvet (<span class="vec">F</span><sub>m</sub>)</strong> olarak adlandırılır.
+            </p>
+
+            <div class="formula-visual-split">
+              <div class="formula-card-inner">
+                <div class="big-formula-row">
+                  <span class="formula-pill">
+                    a<sub>m</sub> =
+                    <span class="frac"><span class="num">v<sup>2</sup></span><span class="den">r</span></span>
+                    = ω<sup>2</sup> · r
+                  </span>
+                  <span class="formula-pill amber">
+                    F<sub>m</sub> = m · a<sub>m</sub> =
+                    <span class="frac"><span class="num">m · v<sup>2</sup></span><span class="den">r</span></span>
+                    = m · ω<sup>2</sup> · r
+                  </span>
+                </div>
+
+                <div class="symbol-glossary">
+                  <div class="sym-item"><span class="sym-key">a<sub>m</sub></span><span>= Merkezcil ivme büyüklüğü (m/s<sup>2</sup>)</span></div>
+                  <div class="sym-item"><span class="sym-key">F<sub>m</sub></span><span>= Merkezcil kuvvet büyüklüğü (N)</span></div>
+                  <div class="sym-item"><span class="sym-key">m</span><span>= Cismin kütlesi (kg)</span></div>
+                  <div class="sym-item"><span class="sym-key">v</span><span>= Çizgisel sürat (m/s)</span></div>
+                  <div class="sym-item"><span class="sym-key">ω</span><span>= Açısal sürat (rad/s)</span></div>
+                  <div class="sym-item"><span class="sym-key">r</span><span>= Yörünge yarıçapı (m)</span></div>
+                </div>
+              </div>
+
+              <!-- SVG Diagram 2 -->
+              <div class="svg-diagram-box">
+                <svg width="260" height="190" viewBox="0 0 260 190">
+                  <defs>
+                    <marker id="arrRed2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#f87171" />
+                    </marker>
+                    <marker id="arrSky2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8" />
+                    </marker>
+                  </defs>
+                  <circle cx="130" cy="95" r="64" fill="none" stroke="#334155" stroke-width="2.2" />
+                  <circle cx="130" cy="95" r="4.5" fill="#f8fafc" />
+                  <text x="124" y="112" fill="#cbd5e1" font-size="12" font-weight="bold">O</text>
+
+                  <!-- Top position -->
+                  <circle cx="130" cy="31" r="6.5" fill="#f59e0b" />
+                  <line x1="130" y1="31" x2="80" y2="31" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrSky2)" />
+                  <text x="64" y="25" fill="#38bdf8" font-size="12" font-weight="bold">v⃗</text>
+                  <line x1="130" y1="31" x2="130" y2="75" stroke="#f87171" stroke-width="2.8" marker-end="url(#arrRed2)" />
+                  <text x="137" y="62" fill="#f87171" font-size="12" font-weight="bold">a⃗ₘ, F⃗ₘ</text>
+
+                  <!-- Right position -->
+                  <circle cx="194" cy="95" r="6.5" fill="#f59e0b" />
+                  <line x1="194" y1="95" x2="194" y2="45" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrSky2)" />
+                  <text x="202" y="52" fill="#38bdf8" font-size="12" font-weight="bold">v⃗</text>
+                  <line x1="194" y1="95" x2="150" y2="95" stroke="#f87171" stroke-width="2.8" marker-end="url(#arrRed2)" />
+                  <text x="150" y="86" fill="#f87171" font-size="12" font-weight="bold">a⃗ₘ, F⃗ₘ</text>
+                </svg>
+                <div class="svg-diagram-caption">a⃗ₘ ve F⃗ₘ vektörleri her noktada merkeze doğrudur.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="trap-box">
+            <strong class="trap-head">⚠️ ÖSYM Tuzağı — Serbest Cisim Diyagramı:</strong>
+            Merkezcil kuvvet doğadaki 5. temel kuvvet <u>değildir</u>! İp gerilmesi, sürtünme kuvveti, yerçekimi veya yüzey tepkisinin merkeze doğru olan <strong>net bileşkesidir</strong>. Sorularda <em>"cisme etki eden kuvvetleri gösteriniz"</em> dendiğinde diyagramda ayrıca <strong>"F<sub>m</sub>"</strong> veya dışa doğru <strong>"merkezkaç kuvveti"</strong> diye bir ok çizilmez!
+          </div>
+        </div>
+
+        <!-- KART 3: YATAY VE DÜŞEY DÜZLEMDE İP GERİLMESİ -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">3. Yatay ve Düşey Düzlemde İp Gerilmesi</div>
+            <span class="badge">Kuvvet Analizi</span>
+          </div>
+
+          <div class="regular-block">
+            <p class="theory-prose">
+              Yatay düzlemde ağırlık (m·g) masa tepki kuvvetiyle (N) dengelenir; merkezcil kuvveti doğrudan ip gerilmesi (T) sağlar. Düşey düzlemde ise ağırlık (m·g) en üst noktada merkeze doğru, en alt noktada merkezden dışa doğru olduğu için ip gerilmesi noktaya göre değişir.
+            </p>
+
+            <div class="formula-visual-split">
+              <div class="formula-card-inner">
+                <div class="big-formula-row">
+                  <span class="formula-pill">
+                    Tepe: T<sub>üst</sub> + m·g =
+                    <span class="frac"><span class="num">m · v<sup>2</sup></span><span class="den">r</span></span>
+                  </span>
+                  <span class="formula-pill amber">
+                    Dip: T<sub>alt</sub> - m·g =
+                    <span class="frac"><span class="num">m · v<sup>2</sup></span><span class="den">r</span></span>
+                  </span>
+                  <span class="formula-pill green">
+                    Sınır Hız: v<sub>min</sub> =
+                    <span class="sqrt"><span class="sqrt-sym">√</span><span class="sqrt-body">g · r</span></span>
+                  </span>
+                </div>
+
+                <div class="symbol-glossary">
+                  <div class="sym-item"><span class="sym-key">T<sub>üst</sub></span><span>= Yörüngenin en tepe noktasındaki ip gerilmesi (N)</span></div>
+                  <div class="sym-item"><span class="sym-key">T<sub>alt</sub></span><span>= Yörüngenin en dip noktasındaki ip gerilmesi (N)</span></div>
+                  <div class="sym-item"><span class="sym-key">m · g</span><span>= Cismin ağırlık kuvveti (N)</span></div>
+                  <div class="sym-item"><span class="sym-key">v<sub>min</sub></span><span>= En tepe noktadan ip gevşemeden geçme sınır sürati (m/s)</span></div>
+                  <div class="sym-item"><span class="sym-key">g</span><span>= Yerçekimi ivmesi (m/s<sup>2</sup>)</span></div>
+                  <div class="sym-item"><span class="sym-key">r</span><span>= İp uzunluğu / yörünge yarıçapı (m)</span></div>
+                </div>
+              </div>
+
+              <!-- SVG Diagram 3 -->
+              <div class="svg-diagram-box">
+                <svg width="260" height="190" viewBox="0 0 260 190">
+                  <defs>
+                    <marker id="arrSky3" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                      <path d="M0,0 L7,3.5 L0,7 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="arrRed3" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                      <path d="M0,0 L7,3.5 L0,7 Z" fill="#f87171" />
+                    </marker>
+                  </defs>
+                  <circle cx="130" cy="95" r="66" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="4 4" />
+                  <circle cx="130" cy="95" r="3.5" fill="#94a3b8" />
+
+                  <!-- Top point -->
+                  <circle cx="130" cy="29" r="6" fill="#f59e0b" />
+                  <line x1="125" y1="29" x2="125" y2="62" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrSky3)" />
+                  <text x="92" y="55" fill="#38bdf8" font-size="11" font-weight="bold">T_üst</text>
+                  <line x1="135" y1="29" x2="135" y2="62" stroke="#f87171" stroke-width="2.4" marker-end="url(#arrRed3)" />
+                  <text x="142" y="55" fill="#f87171" font-size="11" font-weight="bold">mg</text>
+
+                  <!-- Bottom point -->
+                  <circle cx="130" cy="161" r="6" fill="#f59e0b" />
+                  <line x1="130" y1="161" x2="130" y2="118" stroke="#38bdf8" stroke-width="2.6" marker-end="url(#arrSky3)" />
+                  <text x="138" y="132" fill="#38bdf8" font-size="11" font-weight="bold">T_alt</text>
+                  <line x1="130" y1="161" x2="130" y2="186" stroke="#f87171" stroke-width="2.4" marker-end="url(#arrRed3)" />
+                  <text x="138" y="183" fill="#f87171" font-size="11" font-weight="bold">mg</text>
+                </svg>
+                <div class="svg-diagram-caption">Tepe noktasında T_üst + mg, dip noktasında T_alt - mg net kuvvettir.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="trap-box">
+            <strong class="trap-head">⚠️ ÖSYM Tuzağı — En Üst Noktadan Geçme Şartı:</strong>
+            Düşey düzlemde bir cismin en üst noktadan çembersel yörüngeyi bozmadan geçebilmesi için o noktadaki <u>hızı sıfır alınmaz</u>! İp gerilmesinin veya ray tepkisinin sıfıra eşitlendiği sınır değer (<strong>T<sub>üst</sub> = 0</strong>) alınır; böylece merkezcil kuvveti sadece ağırlık sağlar ve <strong>v<sub>min</sub> = √(g·r)</strong> bulunur.
+          </div>
+        </div>
+
+        <!-- KART 4: YATAY VE EĞİMLİ VİRAJLAR -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">4. Yatay ve Eğimli Virajlarda Güvenli Dönüş</div>
+            <span class="badge">Kütleden Bağımsızlık</span>
+          </div>
+
+          <div class="regular-block">
+            <p class="theory-prose">
+              Yatay virajda aracı çembersel yörüngede tutan merkezcil kuvvet tekerlekler ile yol arasındaki <strong>statik sürtünme kuvvetidir (f<sub>s</sub>)</strong>. Sürtünmesiz eğimli virajda ise yolun araca uyguladığı <strong>normal tepki kuvvetinin (N)</strong> yatay bileşeni merkezcil kuvveti oluşturur.
+            </p>
+
+            <div class="formula-visual-split">
+              <div class="formula-card-inner">
+                <div class="big-formula-row">
+                  <span class="formula-pill">
+                    Yatay Viraj: v<sub>max</sub> =
+                    <span class="sqrt"><span class="sqrt-sym">√</span><span class="sqrt-body">k · g · r</span></span>
+                  </span>
+                  <span class="formula-pill amber">
+                    Eğimli Viraj: v =
+                    <span class="sqrt"><span class="sqrt-sym">√</span><span class="sqrt-body">g · r · tanα</span></span>
+                  </span>
+                </div>
+
+                <div class="symbol-glossary">
+                  <div class="sym-item"><span class="sym-key">v<sub>max</sub></span><span>= Savrulmadan dönülebilecek maksimum sürat (m/s)</span></div>
+                  <div class="sym-item"><span class="sym-key">k</span><span>= Tekerlek-yol arası statik sürtünme katsayısı (birimsiz)</span></div>
+                  <div class="sym-item"><span class="sym-key">g</span><span>= Yerçekimi ivmesi (m/s<sup>2</sup>)</span></div>
+                  <div class="sym-item"><span class="sym-key">r</span><span>= Viraj eğrilik yarıçapı (m)</span></div>
+                  <div class="sym-item"><span class="sym-key">α</span><span>= Virajın yatayla yaptığı eğim açısı (derece)</span></div>
+                  <div class="sym-item"><span class="sym-key">N</span><span>= Yüzeyin araca uyguladığı normal tepki kuvveti (N)</span></div>
+                </div>
+              </div>
+
+              <!-- SVG Diagram 4 -->
+              <div class="svg-diagram-box">
+                <svg width="260" height="190" viewBox="0 0 260 190">
+                  <defs>
+                    <marker id="arrSky4" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                      <path d="M0,0 L7,3.5 L0,7 Z" fill="#38bdf8" />
+                    </marker>
+                    <marker id="arrRed4" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                      <path d="M0,0 L7,3.5 L0,7 Z" fill="#f87171" />
+                    </marker>
+                    <marker id="arrGreen4" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                      <path d="M0,0 L7,3.5 L0,7 Z" fill="#34d399" />
+                    </marker>
+                  </defs>
+                  <!-- Banked road -->
+                  <polygon points="35,155 225,155 225,75" fill="rgba(56, 189, 248, 0.08)" stroke="#475569" stroke-width="2" />
+                  <text x="68" y="149" fill="#f59e0b" font-size="12" font-weight="bold">α</text>
+
+                  <!-- Car block -->
+                  <g transform="translate(142, 110) rotate(-22.8)">
+                    <rect x="-18" y="-16" width="36" height="16" rx="4" fill="#f59e0b" />
+                  </g>
+
+                  <!-- Center of car (139, 102) -->
+                  <!-- Weight mg -->
+                  <line x1="139" y1="102" x2="139" y2="152" stroke="#f87171" stroke-width="2.5" marker-end="url(#arrRed4)" />
+                  <text x="145" y="148" fill="#f87171" font-size="11" font-weight="bold">mg</text>
+
+                  <!-- Normal N -->
+                  <line x1="139" y1="102" x2="117" y2="50" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrSky4)" />
+                  <text x="103" y="48" fill="#38bdf8" font-size="12" font-weight="bold">N</text>
+
+                  <!-- Horizontal component N sin(alpha) -->
+                  <line x1="139" y1="102" x2="92" y2="102" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrGreen4)" />
+                  <text x="42" y="96" fill="#34d399" font-size="11" font-weight="bold">N·sinα = Fₘ</text>
+                  <line x1="117" y1="50" x2="117" y2="102" stroke="#64748b" stroke-dasharray="3 3" />
+                </svg>
+                <div class="svg-diagram-caption">Eğimli virajda N·sinα yatay bileşeni merkezcil kuvveti sağlar.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="trap-box">
+            <strong class="trap-head">⚠️ ÖSYM Tuzağı — Kütle Artarsa Ne Olur?</strong>
+            Hem yatay virajda, hem eğimli virajda, hem de dönen yatay tablada savrulmama sınır hızı <strong>cismin kütlesine (m) bağlı değildir</strong>! Denklem yazıldığında kütleler iki taraftan sadeleşir. Aynı süratle viraja giren dolu kamyon ile boş otomobilin savrulma sınırları eşittir.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 6-ITEM TRUE/FALSE REFLEX DRILL -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ 6 İfadeli ÖSYM Refleks Kontrolü (Doğru / Yanlış)</div>
+          <span class="badge badge-amber">Anında Kavram Testi</span>
+        </div>
+        <div class="tf-list" id="tfList"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. SEKME: İNTERAKTİF FİZİK LABORATUVARI (4 DETAYLI SİMÜLASYON)
+         ========================================================= -->
+    <section id="tabLab" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚛️ İnteraktif Fizik Laboratuvarı — Canlı Vektör ve Yörünge Analizi</div>
+          <span class="badge" id="labBadge">Simülasyon 1 / 4</span>
+        </div>
+
+        <div class="lab-scenarios">
+          <button class="lab-btn active" onclick="setLabScenario(0, this)">1. Düşey Düzlem &amp; İpi Kes!</button>
+          <button class="lab-btn" onclick="setLabScenario(1, this)">2. Ortalama İvme (Δv / Δt)</button>
+          <button class="lab-btn" onclick="setLabScenario(2, this)">3. Kaymadan Yuvarlanma</button>
+          <button class="lab-btn" onclick="setLabScenario(3, this)">4. Yatay Tabla &amp; Savrulma</button>
+        </div>
+
+        <div class="lab-stage">
+          <div class="sim-canvas-wrap">
+            <canvas id="simCanvas"></canvas>
+          </div>
+
+          <div class="card" style="background: var(--bg-card-alt);">
+            <h3 id="labTitle" style="font-size:1.02rem; margin-bottom:8px; color:var(--sky);"></h3>
+            <p id="labDesc" class="theory-prose" style="font-size:0.84rem; margin-bottom:12px;"></p>
+            <div id="labControls"></div>
+            <div class="readout-box" id="labReadout"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. SEKME: KALEMLİ TEST, HATA RÖNTGENİ & İKİZ SORULAR
+         ========================================================= -->
+    <section id="tabTest" class="tab-panel">
+      <div class="test-top-bar">
+        <div class="filter-pills">
+          <button class="filter-pill active" id="pillMain" onclick="setTestMode('main')">Ana Test (6 Soru)</button>
+          <button class="filter-pill" id="pillTwin" onclick="setTestMode('twin')">Açılan İkiz Sorular (<span id="twinCountLbl">0</span>)</button>
+          <button class="filter-pill" id="pillReview" onclick="setTestMode('review')">Aralıklı Tekrar Kutusu (<span id="reviewCountLbl">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="q-nav-strip" id="qNavStrip"></div>
+
+      <div class="split-workspace">
+        <!-- Left: Question & Choices -->
+        <div class="card" id="questionCard">
+          <div class="card-header">
+            <div class="card-title" id="qHeaderTitle">Soru 1 / 6</div>
+            <span class="badge" id="qTypeBadge">Ana Soru</span>
+          </div>
+
+          <div class="question-text" id="qText"></div>
+          <div class="q-diagram-box" id="qDiagram"></div>
+          <div class="choices-list" id="choicesList"></div>
+
+          <div class="feedback-panel" id="feedbackPanel">
+            <div id="feedbackMsg" style="font-size:0.87rem; font-weight:700;"></div>
+            <div id="xraySection" style="display:none; margin-top:10px;">
+              <div style="font-size:0.79rem; color:#fde68a; font-weight:700;">🔍 Hata Röntgeni Etiketi Seç:</div>
+              <div class="xray-tags" id="xrayTags"></div>
+              <button class="btn-twin-launch" id="btnOpenTwin" onclick="openCurrentTwin()">🔓 İkiz Soruyu Şimdi Çöz &rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Apple Pencil Grid Notebook -->
+        <div class="card pencil-card">
+          <div class="pencil-toolbar">
+            <div class="tool-group">
+              <button class="pen-btn active" data-tool="pen-white" onclick="selectPenTool('pen-white', '#f8fafc', 2.4, this)">
+                <span class="color-dot" style="background:#f8fafc;"></span> Beyaz
+              </button>
+              <button class="pen-btn" data-tool="pen-sky" onclick="selectPenTool('pen-sky', '#38bdf8', 2.4, this)">
+                <span class="color-dot" style="background:#38bdf8;"></span> Mavi
+              </button>
+              <button class="pen-btn" data-tool="pen-red" onclick="selectPenTool('pen-red', '#f87171', 2.4, this)">
+                <span class="color-dot" style="background:#f87171;"></span> Kırmızı
+              </button>
+              <button class="pen-btn" data-tool="highlighter" onclick="selectPenTool('highlighter', 'rgba(250, 204, 21, 0.35)', 14, this)">
+                <span class="color-dot" style="background:#facc15;"></span> Fosforlu
+              </button>
+              <button class="pen-btn" data-tool="eraser" onclick="selectPenTool('eraser', 'eraser', 18, this)">
+                🧽 Silgi
+              </button>
+              <button class="pen-btn" onclick="clearCurrentCanvas()">🗑️ Temizle</button>
+            </div>
+
+            <div class="tool-group">
+              <button class="pen-btn palm-active" id="btnPalmReject" onclick="togglePalmRejection()">
+                ✒️ Sadece Kalem: AÇIK
+              </button>
+              <button class="pen-btn" id="btnScrollLock" onclick="togglePageScrollLock()">
+                🔓 Sayfa Kilidi: KAPALI
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-touch-shield" id="canvasWrapper">
+            <canvas id="drawCanvas"></canvas>
+          </div>
+
+          <div class="canvas-footer-hint">
+            <span>✅ Kalemle yukarı-aşağı çizimde sayfa kayması tamamen engellendi.</span>
+            <span>💾 Çizim soruya özel kaydedilir.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- GITHUB PAGES & IPAD SETUP MODAL -->
+  <div class="modal-backdrop" id="setupModal" onclick="if(event.target===this) toggleSetupModal(false)">
+    <div class="modal-box">
+      <h2>📱 GitHub Pages &amp; iPad Ana Ekrana Ekleme Rehberi</h2>
+      <ol class="modal-steps">
+        <li><strong>GitHub Deposu Oluştur:</strong> GitHub'da ücretsiz yeni bir repo aç ve bu tek dosyayı <code style="color:var(--sky);">index.html</code> adıyla yükle.</li>
+        <li><strong>GitHub Pages'i Aç:</strong> Depo ayarlarından <em>Settings &gt; Pages &gt; Branch: main</em> seçeneğini kaydet. Altuğ Güneş videoları doğrudan sayfa içinde oynar.</li>
+        <li><strong>iPad'de Uygulama Gibi Kullan:</strong> Safari'den siteni aç, sağ üstteki <strong>Paylaş (↑)</strong> simgesine dokun ve <strong>"Ana Ekrana Ekle"</strong> de.</li>
+      </ol>
+      <button class="btn-primary" style="width:100%;" onclick="toggleSetupModal(false)">Kapat</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    // =========================================================================
+    // 0. PERSISTENT STORAGE & NAVIGATION
+    // =========================================================================
+    const STORAGE_KEY = 'ayt_fizik_cembersel_v4';
+    const defaultState = {
+      notes: [],
+      answers: {},
+      xrayTags: {},
+      unlockedTwins: [],
+      reviewList: [],
+      drawings: {}
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      updateHeaderStats();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.remove('show'), 2500);
+    }
+
+    function updateHeaderStats() {
+      const totalSolved = Object.keys(appState.answers).length;
+      const xrayCount = Object.keys(appState.xrayTags).length;
+      const reviewCount = appState.reviewList.length;
+      const noteCount = appState.notes.length;
+
+      document.getElementById('statSolved').textContent = `${totalSolved}/12`;
+      document.getElementById('statXray').textContent = `${xrayCount} Kayıt`;
+      document.getElementById('statReview').textContent = `${reviewCount} Soru`;
+      document.getElementById('statNotes').textContent = `${noteCount} Not`;
+
+      const twinLbl = document.getElementById('twinCountLbl');
+      const revLbl = document.getElementById('reviewCountLbl');
+      if (twinLbl) twinLbl.textContent = appState.unlockedTwins.length;
+      if (revLbl) revLbl.textContent = reviewCount;
+    }
+
+    function toggleSetupModal(open) {
+      document.getElementById('setupModal').classList.toggle('open', open);
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      if (tabId === 'tabLab') {
+        resizeSimCanvas();
+      } else if (tabId === 'tabTest') {
+        resizeDrawCanvas();
+      }
+    }
+
+    // =========================================================================
+    // 1. TAB 1: VIDEO LESSON STUDIO (ALTUĞ GÜNEŞ)
+    // =========================================================================
+    const lessonsData = [
+      {
+        id: 'n2DXXBO-kkk',
+        shortTitle: '18. Periyot ve Frekans',
+        timestamps: [
+          { sec: 0, label: '00:00 Giriş' },
+          { sec: 255, label: '04:15 Periyot-Frekans İlişkisi' },
+          { sec: 690, label: '11:30 ÖSYM Tuzağı' },
+          { sec: 940, label: '15:40 Kasnak ve Dişliler' }
+        ]
+      },
+      {
+        id: 'AENYxrEuBQE',
+        shortTitle: '19. Çizgisel ve Açısal Hız',
+        timestamps: [
+          { sec: 0, label: '00:00 Konum ve Yarıçap Vektörü' },
+          { sec: 320, label: '05:20 Çizgisel Sürat vs Hız Vektörü' },
+          { sec: 685, label: '11:25 Açısal Hız ve Sağ El Kuralı' },
+          { sec: 1010, label: '16:50 Eş Merkezli Kasnak Soruları' }
+        ]
+      },
+      {
+        id: 't4eGbX7sQGQ',
+        shortTitle: '21. Merkezcil Kuvvet',
+        timestamps: [
+          { sec: 0, label: '00:00 Merkezcil İvme Mantığı' },
+          { sec: 360, label: '06:00 Merkezcil Kuvvet Diyagramı' },
+          { sec: 690, label: '11:30 ÖSYM Kuvvet Tuzağı' }
+        ]
+      },
+      {
+        id: '-LLETR9i2aY',
+        shortTitle: '22. Pratikleşme Soruları',
+        timestamps: [
+          { sec: 0, label: '00:00 Yatay Düzlem Soruları' },
+          { sec: 410, label: '06:50 Konik Sarkaç Analizi' },
+          { sec: 780, label: '13:00 Dönen Tabla Soruları' }
+        ]
+      },
+      {
+        id: '6c_wpVglNRk',
+        shortTitle: '23. Düşey Düzlem',
+        timestamps: [
+          { sec: 0, label: '00:00 Tepe ve Dip İp Gerilmesi' },
+          { sec: 440, label: '07:20 Raydan Çıkmama Şartı' },
+          { sec: 830, label: '13:50 Yatay & Eğimli Viraj' }
+        ]
+      }
+    ];
+
+    let activeLessonIndex = 0;
+    let activeTimestamp = lessonsData[0].timestamps[0];
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function initVideoTab() {
+      const pillsBox = document.getElementById('lessonPills');
+      pillsBox.innerHTML = lessonsData.map((l, idx) => `
+        <button class="lesson-btn ${idx === 0 ? 'active' : ''}" onclick="selectLesson(${idx})">
+          ${l.shortTitle}
+        </button>
+      `).join('');
+      selectLesson(0, false);
+      renderNotes();
+    }
+
+    function selectLesson(idx, notify = true) {
+      activeLessonIndex = idx;
+      const lesson = lessonsData[idx];
+      document.querySelectorAll('.lesson-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.getElementById('activeLessonBadge').textContent = `Bölüm ${idx + 1} / ${lessonsData.length}`;
+
+      const chipsBox = document.getElementById('tsChips');
+      chipsBox.innerHTML = lesson.timestamps.map((ts, tIdx) => `
+        <button class="ts-chip ${tIdx === 0 ? 'active' : ''}" onclick="jumpToTimestamp(${tIdx})">
+          ${ts.label}
+        </button>
+      `).join('');
+
+      jumpToTimestamp(0, notify);
+    }
+
+    function jumpToTimestamp(tsIdx, notify = true) {
+      const lesson = lessonsData[activeLessonIndex];
+      const ts = lesson.timestamps[tsIdx];
+      activeTimestamp = ts;
+
+      document.querySelectorAll('.ts-chip').forEach((c, i) => c.classList.toggle('active', i === tsIdx));
+
+      const frame = document.getElementById('ytPlayerFrame');
+      frame.src = `https://www.youtube.com/embed/${lesson.id}?start=${ts.sec}&rel=0`;
+
+      const timeStr = formatTime(ts.sec);
+      const extLink = document.getElementById('ytExternalLink');
+      extLink.href = `https://www.youtube.com/watch?v=${lesson.id}&t=${ts.sec}s`;
+      extLink.textContent = `YouTube Uygulamasında (${timeStr}) Tam Saniyeden Aç ↗`;
+
+      document.getElementById('noteCustomMin').value = timeStr;
+      document.getElementById('noteStampPreview').textContent =
+        `Aktif Ders: ${lesson.shortTitle} • [${ts.label}]`;
+
+      if (notify) {
+        showToast(`${ts.label} saniyesine geçildi.`);
+      }
+    }
+
+    function saveLessonNote() {
+      const input = document.getElementById('noteInput');
+      const minInput = document.getElementById('noteCustomMin');
+      const text = input.value.trim();
+      const customMin = minInput.value.trim() || formatTime(activeTimestamp.sec);
+
+      if (!text) {
+        showToast('Lütfen önce bir not yazın.');
+        return;
+      }
+
+      const lesson = lessonsData[activeLessonIndex];
+      appState.notes.unshift({
+        id: Date.now(),
+        lessonTitle: lesson.shortTitle,
+        minLabel: customMin,
+        text
+      });
+      input.value = '';
+      saveState();
+      renderNotes();
+      showToast('Dakika notu kaydedildi.');
+    }
+
+    function deleteNote(id) {
+      appState.notes = appState.notes.filter(n => n.id !== id);
+      saveState();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const list = document.getElementById('notesList');
+      if (!appState.notes.length) {
+        list.innerHTML = `<div style="font-size:0.83rem; color:var(--text-dim); text-align:center; padding:20px;">Henüz kaydedilmiş video notu yok. İzlediğin dakikayı işaretleyip not ekleyebilirsin.</div>`;
+        return;
+      }
+      list.innerHTML = appState.notes.map(n => `
+        <div class="note-item">
+          <div class="note-item-top">
+            <span class="note-tag">${escapeHtml(n.lessonTitle)} • [${escapeHtml(n.minLabel)}]</span>
+            <button class="btn-del-note" onclick="deleteNote(${n.id})">Sil</button>
+          </div>
+          <div class="note-body">${escapeHtml(n.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // 2. TAB 2: THEORY & TRUE/FALSE DRILL
+    // =========================================================================
+    function toggleTrapsOnly(isChecked) {
+      document.body.classList.toggle('traps-only', isChecked);
+    }
+
+    const tfQuestions = [
+      {
+        q: '1. Düzgün çembersel hareket yapan bir cismin çizgisel hızı sabittir.',
+        ans: false,
+        exp: 'YANLIŞ! Çizgisel sürati (büyüklüğü) sabittir; ancak hız vektörünün yönü sürekli değiştiği için çizgisel hız vektörü değişkendir.'
+      },
+      {
+        q: '2. Eş merkezli ve birlikte dönen iki kasnağın açısal hız vektörleri birbirine eşittir.',
+        ans: true,
+        exp: 'DOĞRU! Aynı yönde ve eşit tur sayısıyla döndükleri için hem açısal süratleri hem de sağ el kuralıyla bulunan yönleri aynıdır.'
+      },
+      {
+        q: '3. Serbest cisim diyagramında merkezcil kuvvet, ağırlık ve ip gerilmesine ek ayrı bir kuvvet oku olarak çizilir.',
+        ans: false,
+        exp: 'YANLIŞ! Merkezcil kuvvet ayrı bir kuvvet değildir; merkeze doğru olan net kuvvetin (örneğin T veya T + mg) adıdır.'
+      },
+      {
+        q: '4. Yatay bir viraja giren aracın savrulmadan dönebileceği maksimum hız, aracın kütlesine bağlı değildir.',
+        ans: true,
+        exp: 'DOĞRU! k·m·g = m·v²/r eşitliğinde kütleler (m) sadeleşir; v_max = √(k·g·r) bağıntısı kütleden bağımsızdır.'
+      },
+      {
+        q: '5. Düşey düzlemde ip ucunda döndürülen cismin en üst noktadan geçebilmesi için o noktadaki hızı sıfır olmalıdır.',
+        ans: false,
+        exp: 'YANLIŞ! Hız sıfır olursa cisim serbest düşme yapar. Sınır şart ip gerilmesinin sıfır olmasıdır (T_üst = 0 ⇒ v_min = √(g·r)).'
+      },
+      {
+        q: '6. Kaymadan yuvarlanan bir tekerleğin yere değen en alt noktasının yere göre anlık hızı sıfırdır.',
+        ans: true,
+        exp: 'DOĞRU! Öteleme hızı (+v) ile dönme çizgisel hızı (-ωr = -v) alt noktada birbirini sıfırlar; tepe noktasının hızı ise 2v olur.'
+      }
+    ];
+
+    function initTfDrill() {
+      const container = document.getElementById('tfList');
+      container.innerHTML = tfQuestions.map((item, idx) => `
+        <div class="tf-item">
+          <div class="tf-statement">${item.q}</div>
+          <div class="tf-btns">
+            <button class="btn-tf" id="tfT_${idx}" onclick="answerTf(${idx}, true)">Doğru</button>
+            <button class="btn-tf" id="tfF_${idx}" onclick="answerTf(${idx}, false)">Yanlış</button>
+          </div>
+          <div class="tf-feedback" id="tfFb_${idx}">${item.exp}</div>
+        </div>
+      `).join('');
+    }
+
+    function answerTf(idx, userChoice) {
+      const item = tfQuestions[idx];
+      const isOk = userChoice === item.ans;
+      document.getElementById(`tfT_${idx}`).className = 'btn-tf' + (userChoice === true ? ' selected-true' : '');
+      document.getElementById(`tfF_${idx}`).className = 'btn-tf' + (userChoice === false ? ' selected-false' : '');
+      const fb = document.getElementById(`tfFb_${idx}`);
+      fb.className = 'tf-feedback show ' + (isOk ? 'ok' : 'bad');
+    }
+
+    // =========================================================================
+    // 3. TAB 3: HIGH-PRECISION PHYSICS LAB (4 SIMULATIONS)
+    // =========================================================================
+    let currentLab = 0;
+    let labState = {
+      // Sim 1: Vertical Circle & Cut Rope
+      v1Speed: 7.0,     // m/s
+      v1Mass: 2.0,      // kg
+      v1Radius: 2.0,    // m
+      v1Angle: Math.PI / 2, // radians (PI/2 = bottom, -PI/2 = top)
+      v1Cut: false,
+      v1CutInfo: null,
+      ballPxX: 0,
+      ballPxY: 0,
+      ballVxPx: 0,
+      ballVyPx: 0,
+      trail: [],
+
+      // Sim 2: Average Acceleration
+      avgAngleDeg: 120,
+      avgSpeed: 10,
+
+      // Sim 3: Rolling Wheel Layers
+      wheelX: 80,
+      wheelSpeed: 2.2,
+      showTrans: true,
+      showRot: true,
+      showNet: true,
+
+      // Sim 4: Rotating Turntable
+      ttOmega: 1.5,
+      ttMass: 2.0,
+      ttRadius: 1.5,
+      ttFriction: 0.45,
+      ttAngle: 0,
+      ttSlipped: false,
+      ttFlyX: 0,
+      ttFlyY: 0,
+      ttFlyVx: 0,
+      ttFlyVy: 0
+    };
+
+    function setLabScenario(idx, btn) {
+      currentLab = idx;
+      document.querySelectorAll('.lab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('labBadge').textContent = `Simülasyon ${idx + 1} / 4`;
+
+      const titleEl = document.getElementById('labTitle');
+      const descEl = document.getElementById('labDesc');
+      const ctrlEl = document.getElementById('labControls');
+
+      if (idx === 0) {
+        resetVerticalSim();
+        titleEl.textContent = '1. Düşey Düzlemde Hareket & İpi Şimdi Kes!';
+        descEl.textContent = 'Düşey düzlemde dönen cisme etki eden ip gerilmesi (T) ve ağırlık (mg) vektörlerini izle. İstediğin anda ipi keserek cismin teğet hız vektörüyle yapacağı atış hareketini gözlemle!';
+        ctrlEl.innerHTML = `
+          <button class="btn-cut" onclick="cutVerticalRope()">✂️ İPİ ŞİMDİ KES!</button>
+          <button class="btn-primary" style="width:100%; margin-bottom:12px;" onclick="resetVerticalSim()">🔄 İpi Yeniden Bağla</button>
+          <div class="control-group">
+            <label><span>Çizgisel Sürat (v):</span><span id="lblV1Spd">${labState.v1Speed.toFixed(1)} m/s</span></label>
+            <input type="range" min="4.5" max="12.0" step="0.5" value="${labState.v1Speed}" oninput="labState.v1Speed=+this.value; document.getElementById('lblV1Spd').textContent=this.value+' m/s'" />
+          </div>
+          <div class="control-group">
+            <label><span>Cisim Kütlesi (m):</span><span id="lblV1Mass">${labState.v1Mass.toFixed(1)} kg</span></label>
+            <input type="range" min="1" max="5" step="0.5" value="${labState.v1Mass}" oninput="labState.v1Mass=+this.value; document.getElementById('lblV1Mass').textContent=this.value+' kg'" />
+          </div>
+        `;
+      } else if (idx === 1) {
+        titleEl.textContent = '2. Ortalama İvme (Δv⃗ / Δt) Vektör Analizi';
+        descEl.textContent = 'Çember üzerinde A noktasından B noktasına dönen cismin hız değişimini (Δv⃗ = v⃗₂ - v⃗₁) sağdaki vektör üçgeninde incele.';
+        ctrlEl.innerHTML = `
+          <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Dönme Açısı (θ) Seç:</div>
+          <div class="angle-chip-row">
+            <button class="ang-btn ${labState.avgAngleDeg===60?'active':''}" onclick="setAvgAngle(60, this)">60°</button>
+            <button class="ang-btn ${labState.avgAngleDeg===90?'active':''}" onclick="setAvgAngle(90, this)">90°</button>
+            <button class="ang-btn ${labState.avgAngleDeg===120?'active':''}" onclick="setAvgAngle(120, this)">120°</button>
+            <button class="ang-btn ${labState.avgAngleDeg===180?'active':''}" onclick="setAvgAngle(180, this)">180°</button>
+          </div>
+          <div class="control-group">
+            <label><span>Çizgisel Sürat (v):</span><span id="lblAvgV">${labState.avgSpeed} m/s</span></label>
+            <input type="range" min="4" max="20" step="2" value="${labState.avgSpeed}" oninput="labState.avgSpeed=+this.value; document.getElementById('lblAvgV').textContent=this.value+' m/s'" />
+          </div>
+        `;
+      } else if (idx === 2) {
+        labState.wheelX = 90;
+        titleEl.textContent = '3. Kaymadan Yuvarlanan Tekerlek Vektör Katmanları';
+        descEl.textContent = 'Tekerlek üzerindeki 5 kritik noktada öteleme ve dönme hız vektörlerini ayrı ayrı açıp kapatarak bileşke hızı (2v, v√2, v, 0) gözlemle.';
+        ctrlEl.innerHTML = `
+          <div class="layer-checks">
+            <label class="layer-check-item" style="color:#38bdf8;">
+              <input type="checkbox" ${labState.showTrans?'checked':''} onchange="labState.showTrans=this.checked" />
+              <span>🔵 Öteleme Hızı Katmanı (v⃗_öteleme)</span>
+            </label>
+            <label class="layer-check-item" style="color:#f59e0b;">
+              <input type="checkbox" ${labState.showRot?'checked':''} onchange="labState.showRot=this.checked" />
+              <span>🟠 Dönme Hızı Katmanı (ω⃗ · r)</span>
+            </label>
+            <label class="layer-check-item" style="color:#34d399;">
+              <input type="checkbox" ${labState.showNet?'checked':''} onchange="labState.showNet=this.checked" />
+              <span>🟢 Bileşke (Yere Göre Anlık) Hız</span>
+            </label>
+          </div>
+          <div class="control-group">
+            <label><span>İlerleme Hızı:</span><span id="lblWhSpd">${labState.wheelSpeed.toFixed(1)}</span></label>
+            <input type="range" min="0.6" max="3.8" step="0.2" value="${labState.wheelSpeed}" oninput="labState.wheelSpeed=+this.value; document.getElementById('lblWhSpd').textContent=this.value" />
+          </div>
+        `;
+      } else if (idx === 3) {
+        resetTurntableSim();
+        titleEl.textContent = '4. Yatay Tabla & Savrulma (Kütleden Bağımsızlık)';
+        descEl.textContent = 'Açısal hızı (ω) artırıp savrulma sınırını bul. Ardından kütleyi (m) değiştirip hem f_s(max) hem de F_m aynı oranda değiştiği için sınırın değişmediğini gör.';
+        ctrlEl.innerHTML = `
+          <div class="control-group">
+            <label><span>Açısal Hız (ω):</span><span id="lblTtW">${labState.ttOmega.toFixed(2)} rad/s</span></label>
+            <input type="range" min="0.5" max="3.2" step="0.05" value="${labState.ttOmega}" oninput="labState.ttOmega=+this.value; resetTurntableSim(); document.getElementById('lblTtW').textContent=(+this.value).toFixed(2)+' rad/s'" />
+          </div>
+          <div class="control-group">
+            <label><span>Cisim Kütlesi (m):</span><span id="lblTtM">${labState.ttMass.toFixed(1)} kg</span></label>
+            <input type="range" min="1" max="10" step="1" value="${labState.ttMass}" oninput="labState.ttMass=+this.value; document.getElementById('lblTtM').textContent=this.value+' kg'" />
+          </div>
+          <div class="control-group">
+            <label><span>Yarıçap (r):</span><span id="lblTtR">${labState.ttRadius.toFixed(1)} m</span></label>
+            <input type="range" min="0.8" max="2.5" step="0.1" value="${labState.ttRadius}" oninput="labState.ttRadius=+this.value; resetTurntableSim(); document.getElementById('lblTtR').textContent=this.value+' m'" />
+          </div>
+          <div class="control-group">
+            <label><span>Sürtünme Katsayısı (k):</span><span id="lblTtK">${labState.ttFriction.toFixed(2)}</span></label>
+            <input type="range" min="0.2" max="0.9" step="0.05" value="${labState.ttFriction}" oninput="labState.ttFriction=+this.value; resetTurntableSim(); document.getElementById('lblTtK').textContent=(+this.value).toFixed(2)" />
+          </div>
+        `;
+      }
+    }
+
+    function setAvgAngle(deg, btn) {
+      labState.avgAngleDeg = deg;
+      document.querySelectorAll('.ang-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function resetVerticalSim() {
+      labState.v1Cut = false;
+      labState.v1CutInfo = null;
+      labState.trail = [];
+    }
+
+    function cutVerticalRope() {
+      if (labState.v1Cut) return;
+      const canvas = document.getElementById('simCanvas');
+      const cx = canvas.width * 0.42;
+      const cy = canvas.height * 0.45;
+      const R_px = Math.min(canvas.width, canvas.height) * 0.27;
+
+      labState.v1Cut = true;
+      labState.trail = [];
+      labState.ballPxX = cx + R_px * Math.cos(labState.v1Angle);
+      labState.ballPxY = cy + R_px * Math.sin(labState.v1Angle);
+
+      // Counter-clockwise tangent direction: (-sin(a), -cos(a)) in screen coords
+      // Wait: screen y goes down, so angle a decreasing (CCW) gives dx = R*sin(a)*da_pos, dy = -R*cos(a)*da_pos
+      const pixScale = labState.v1Speed * 0.62;
+      labState.ballVxPx = Math.sin(labState.v1Angle) * pixScale;
+      labState.ballVyPx = -Math.cos(labState.v1Angle) * pixScale;
+
+      // Determine projectile type
+      const deg = (((-labState.v1Angle * 180) / Math.PI) % 360 + 360) % 360;
+      let throwType = 'Eğik Atış';
+      if (Math.abs(deg - 90) < 14 || Math.abs(deg - 270) < 14) throwType = 'Yatay Atış';
+      else if (Math.abs(deg - 0) < 14) throwType = 'Düşey Yukarı Atış';
+      else if (Math.abs(deg - 180) < 14) throwType = 'Düşey Aşağı Atış';
+
+      const heightM = ((cy + R_px - labState.ballPxY) / R_px) * labState.v1Radius;
+      labState.v1CutInfo = {
+        speed: labState.v1Speed,
+        height: Math.max(0, heightM).toFixed(2),
+        type: throwType
+      };
+      showToast(`İp kesildi! (${throwType})`);
+    }
+
+    function resetTurntableSim() {
+      labState.ttSlipped = false;
+      labState.ttFlyX = 0;
+      labState.ttFlyY = 0;
+    }
+
+    function resizeSimCanvas() {
+      const canvas = document.getElementById('simCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+    }
+
+    function drawVecArrow(ctx, x1, y1, x2, y2, color, label, dashed = false) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 3) return;
+      const head = 9;
+      const ang = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.6;
+      if (dashed) ctx.setLineDash([4, 3]);
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = 'bold 12px -apple-system, sans-serif';
+        ctx.fillText(label, x2 + 6, y2 - 5);
+      }
+      ctx.restore();
+    }
+
+    function renderLabLoop() {
+      const canvas = document.getElementById('simCanvas');
+      if (canvas && canvas.width > 0) {
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Subtle grid
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 32) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+        }
+        for (let gy = 0; gy < H; gy += 32) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+        }
+
+        if (currentLab === 0) {
+          // ===============================================================
+          // SIM 1: DÜŞEY DÜZLEM & İPİ ŞİMDİ KES!
+          // ===============================================================
+          const cx = W * 0.42;
+          const cy = H * 0.45;
+          const R_px = Math.min(W, H) * 0.27;
+          const groundY = H - 26;
+          const g = 10;
+
+          // Ground line
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(16, groundY);
+          ctx.lineTo(W - 16, groundY);
+          ctx.stroke();
+
+          // Orbit dashed circle
+          ctx.strokeStyle = '#3b4f70';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, R_px, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Pivot center
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          const m = labState.v1Mass;
+          const v = labState.v1Speed;
+          const r = labState.v1Radius;
+          const Fc = (m * v * v) / r;
+          const mg = m * g;
+
+          if (!labState.v1Cut) {
+            labState.v1Angle -= 0.028 * (v / 7.0);
+            const bx = cx + R_px * Math.cos(labState.v1Angle);
+            const by = cy + R_px * Math.sin(labState.v1Angle);
+
+            // Rope
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(bx, by);
+            ctx.stroke();
+
+            // sin(v1Angle) = +1 at bottom, -1 at top
+            const sinA = Math.sin(labState.v1Angle);
+            const tension = Math.max(0, Fc + mg * sinA);
+
+            // Tangent velocity vector (CCW)
+            const ux = Math.sin(labState.v1Angle);
+            const uy = -Math.cos(labState.v1Angle);
+            const vLen = 36 + v * 3;
+            drawVecArrow(ctx, bx, by, bx + ux * vLen, by + uy * vLen, '#38bdf8', `v = ${v.toFixed(1)} m/s`);
+
+            // Weight mg downward
+            const mgLen = 22 + m * 6;
+            drawVecArrow(ctx, bx, by, bx, by + mgLen, '#f87171', `mg = ${mg.toFixed(0)} N`);
+
+            // Tension T toward center
+            const rx = (cx - bx) / R_px;
+            const ry = (cy - by) / R_px;
+            const tLen = Math.min(95, 14 + tension * 0.55);
+            if (tension > 0.2) {
+              drawVecArrow(ctx, bx, by, bx + rx * tLen, by + ry * tLen, '#34d399', `T = ${tension.toFixed(1)} N`);
+            }
+
+            // Ball
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(bx, by, 9 + m * 0.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            const tTop = Math.max(0, Fc - mg);
+            const tBot = Fc + mg;
+            document.getElementById('labReadout').innerHTML =
+              `<strong>Anlık İp Gerilmesi: T = ${tension.toFixed(1)} N</strong> | Ağırlık: mg = ${mg.toFixed(1)} N<br/>` +
+              `• En Tepe Noktada T_üst = <strong>${tTop.toFixed(1)} N</strong> ${tTop === 0 ? '<span style="color:#fca5a5;">(İp gevşer!)</span>' : ''}<br/>` +
+              `• En Dip Noktada T_alt = <strong>${tBot.toFixed(1)} N</strong> (Maksimum)`;
+          } else {
+            // Projectile motion after rope cut
+            labState.trail.push({ x: labState.ballPxX, y: labState.ballPxY });
+            if (labState.trail.length > 75) labState.trail.shift();
+
+            labState.ballPxX += labState.ballVxPx;
+            labState.ballPxY += labState.ballVyPx;
+            labState.ballVyPx += 0.16; // Gravity acceleration
+
+            // Parabolic trail
+            if (labState.trail.length > 1) {
+              ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+              ctx.lineWidth = 2.4;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(labState.trail[0].x, labState.trail[0].y);
+              for (let p of labState.trail) ctx.lineTo(p.x, p.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            const bx = labState.ballPxX;
+            const by = labState.ballPxY;
+            drawVecArrow(ctx, bx, by, bx + labState.ballVxPx * 10, by + labState.ballVyPx * 10, '#38bdf8', 'v⃗(t)');
+            drawVecArrow(ctx, bx, by, bx, by + 34, '#f87171', 'mg');
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(bx, by, 9 + m * 0.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (by >= groundY - 8 || bx < -30 || bx > W + 30) {
+              // Bounce/pause at ground until reset or loop
+              labState.ballVyPx = 0;
+              labState.ballVxPx = 0;
+            }
+
+            const info = labState.v1CutInfo;
+            document.getElementById('labReadout').innerHTML =
+              `<strong style="color:#fca5a5;">✂️ İP KESİLDİ! Hareket Türü: ${info.type}</strong><br/>` +
+              `• Kesilme Anı Hızı: <strong>${info.speed.toFixed(1)} m/s</strong> | Yükseklik: <strong>${info.height} m</strong><br/>` +
+              `• Merkezcil kuvvet sıfırlandı; cisme yalnızca <strong>mg</strong> etki ediyor.`;
+          }
+
+        } else if (currentLab === 1) {
+          // ===============================================================
+          // SIM 2: ORTALAMA İVME (Δv / Δt) VEKTÖR ÜÇGENİ
+          // ===============================================================
+          const cx = W * 0.31;
+          const cy = H * 0.52;
+          const R = Math.min(W, H) * 0.29;
+          const deg = labState.avgAngleDeg;
+          const rad = (deg * Math.PI) / 180;
+
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Point A at bottom (angle PI/2)
+          const ax = cx;
+          const ay = cy + R;
+          // Point B rotated CCW by rad
+          const bx = cx + R * Math.sin(rad);
+          const by = cy + R * Math.cos(rad);
+
+          // Sector fill
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, R * 0.42, Math.PI / 2 - rad, Math.PI / 2);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#475569';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy); ctx.lineTo(ax, ay);
+          ctx.moveTo(cx, cy); ctx.lineTo(bx, by);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillText('A', ax - 14, ay + 14);
+          ctx.fillText(`B (${deg}°)`, bx + 8, by - 6);
+
+          const vLen = 62;
+          const v1x = vLen;
+          const v1y = 0;
+          const v2x = Math.cos(rad) * vLen;
+          const v2y = -Math.sin(rad) * vLen;
+
+          drawVecArrow(ctx, ax, ay, ax + v1x, ay + v1y, '#38bdf8', 'v⃗₁');
+          drawVecArrow(ctx, bx, by, bx + v2x, by + v2y, '#34d399', 'v⃗₂');
+
+          // Vector subtraction triangle on the right
+          const ox = W * 0.69;
+          const oy = H * 0.56;
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText('Vektör Çıkarma Üçgeni (Δv⃗ = v⃗₂ - v⃗₁)', ox - 78, oy - 78);
+
+          drawVecArrow(ctx, ox, oy, ox + v1x, oy + v1y, '#38bdf8', 'v⃗₁');
+          drawVecArrow(ctx, ox, oy, ox + v2x, oy + v2y, '#34d399', 'v⃗₂');
+          drawVecArrow(ctx, ox + v1x, oy + v1y, ox + v2x, oy + v2y, '#f59e0b', 'Δv⃗');
+
+          const v = labState.avgSpeed;
+          const dvMag = 2 * v * Math.sin(rad / 2);
+          const dt = (deg / 90) * 1.5; // sample time proportional to angle
+          const aOrt = dvMag / dt;
+
+          document.getElementById('labReadout').innerHTML =
+            `<strong>1. Hız Değişimi:</strong> |Δv⃗| = 2·v·sin(${deg / 2}°) = 2·${v}·sin(${deg / 2}°) = <strong>${dvMag.toFixed(2)} m/s</strong><br/>` +
+            `<strong>2. Geçen Süre (Örnek):</strong> Δt = ${dt.toFixed(2)} s<br/>` +
+            `<strong>3. Ortalama İvme:</strong> a_ort = |Δv⃗| / Δt = <strong>${aOrt.toFixed(2)} m/s²</strong> (Δv⃗ yönünde)`;
+
+        } else if (currentLab === 2) {
+          // ===============================================================
+          // SIM 3: KAYMADAN YUVARLANAN TEKERLEK KATMANLARI
+          // ===============================================================
+          const groundY = H * 0.72;
+          const R = Math.min(W, H) * 0.21;
+          labState.wheelX += labState.wheelSpeed;
+          if (labState.wheelX > W - R - 40) labState.wheelX = R + 40;
+
+          const wx = labState.wheelX;
+          const wy = groundY - R;
+          const rot = wx / R;
+
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(16, groundY);
+          ctx.lineTo(W - 16, groundY);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(wx, wy, R, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let i = 0; i < 4; i++) {
+            const a = rot + (i * Math.PI) / 2;
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.lineTo(wx + R * Math.cos(a), wy + R * Math.sin(a));
+            ctx.stroke();
+          }
+
+          const V = 44;
+          // 5 Points: Top, Center, Bottom, Right, Left
+          const pts = [
+            { name: 'Tepe (2v)', x: wx, y: wy - R, rx: V, ry: 0, nx: 2 * V, ny: 0 },
+            { name: 'Merkez (v)', x: wx, y: wy, rx: 0, ry: 0, nx: V, ny: 0 },
+            { name: 'Yer (0)', x: wx, y: groundY, rx: -V, ry: 0, nx: 0, ny: 0 },
+            { name: 'Sağ (v√2)', x: wx + R, y: wy, rx: 0, ry: V, nx: V, ny: V },
+            { name: 'Sol (v√2)', x: wx - R, y: wy, rx: 0, ry: -V, nx: V, ny: -V }
+          ];
+
+          pts.forEach(p => {
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (labState.showTrans) {
+              drawVecArrow(ctx, p.x, p.y - 3, p.x + V, p.y - 3, '#38bdf8', '');
+            }
+            if (labState.showRot && (p.rx !== 0 || p.ry !== 0)) {
+              drawVecArrow(ctx, p.x, p.y + 3, p.x + p.rx, p.y + p.ry + 3, '#f59e0b', '');
+            }
+            if (labState.showNet && (p.nx !== 0 || p.ny !== 0)) {
+              drawVecArrow(ctx, p.x, p.y, p.x + p.nx, p.y + p.ny, '#34d399', p.name);
+            }
+          });
+
+          document.getElementById('labReadout').innerHTML =
+            `<strong>Kaymadan Yuvarlanma: v_öteleme = ω·r = v</strong><br/>` +
+            `• Tepe Noktası: v + v = <strong>2v</strong> | Merkez: <strong>v</strong> | Yer Teması: v - v = <strong>0</strong><br/>` +
+            `• Sağ ve Sol Yatay Noktalar: <span class="sqrt"><span class="sqrt-sym">√</span><span class="sqrt-body">v² + v²</span></span> = <strong>v√2</strong>`;
+
+        } else if (currentLab === 3) {
+          // ===============================================================
+          // SIM 4: YATAY TABLA & SAVRULMA (KÜTLEDEN BAĞIMSIZLIK)
+          // ===============================================================
+          const cx = W * 0.48;
+          const cy = H * 0.50;
+          const discR = Math.min(W, H) * 0.37;
+          const g = 10;
+
+          const m = labState.ttMass;
+          const r = labState.ttRadius;
+          const k = labState.ttFriction;
+          const w = labState.ttOmega;
+
+          const fsMax = k * m * g;
+          const fmReq = m * w * w * r;
+          const wMax = Math.sqrt((k * g) / r);
+          const slipped = w > wMax;
+
+          labState.ttAngle += w * 0.025;
+
+          // Disc
+          ctx.fillStyle = '#11192b';
+          ctx.strokeStyle = slipped ? '#f87171' : '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, discR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Disc reference lines
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx + discR * Math.cos(labState.ttAngle), cy + discR * Math.sin(labState.ttAngle));
+          ctx.lineTo(cx - discR * Math.cos(labState.ttAngle), cy - discR * Math.sin(labState.ttAngle));
+          ctx.stroke();
+
+          const rPx = (r / 2.6) * (discR * 0.85);
+          let bx = cx + rPx * Math.cos(labState.ttAngle);
+          let by = cy + rPx * Math.sin(labState.ttAngle);
+
+          if (!slipped) {
+            labState.ttSlipped = false;
+            labState.ttFlyX = bx;
+            labState.ttFlyY = by;
+            // Tangential direction
+            labState.ttFlyVx = -Math.sin(labState.ttAngle) * w * 2.4;
+            labState.ttFlyVy = Math.cos(labState.ttAngle) * w * 2.4;
+
+            drawVecArrow(ctx, bx, by, cx, cy, '#34d399', `f_s = ${fmReq.toFixed(1)} N`);
+            drawVecArrow(ctx, bx, by, bx + labState.ttFlyVx * 14, by + labState.ttFlyVy * 14, '#38bdf8', 'v⃗');
+          } else {
+            labState.ttFlyX += labState.ttFlyVx;
+            labState.ttFlyY += labState.ttFlyVy;
+            bx = labState.ttFlyX;
+            by = labState.ttFlyY;
+            drawVecArrow(ctx, bx, by, bx + labState.ttFlyVx * 15, by + labState.ttFlyVy * 15, '#f87171', 'Savruldu (Teğet)');
+
+            if (Math.hypot(bx - cx, by - cy) > Math.max(W, H)) {
+              resetTurntableSim();
+            }
+          }
+
+          const blockRad = 10 + m * 1.1;
+          ctx.fillStyle = slipped ? '#f87171' : '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(bx, by, blockRad, 0, Math.PI * 2);
+          ctx.fill();
+
+          document.getElementById('labReadout').innerHTML =
+            `Maksimum Statik Sürtünme: <strong>f_s(max) = k·m·g = ${fsMax.toFixed(1)} N</strong><br/>` +
+            `Gereken Merkezcil Kuvvet: <strong>F_m = m·ω²·r = ${fmReq.toFixed(1)} N</strong><br/>` +
+            `Kritik Sınır Açısal Hız: <strong>ω_max = √(k·g / r) = ${wMax.toFixed(2)} rad/s</strong> (Kütleden Bağımsız!)<br/>` +
+            (slipped
+              ? `<span style="color:#fca5a5; font-weight:800;">⚠️ F_m &gt; f_s(max) olduğu için cisim teğetsel yönde savruldu!</span>`
+              : `<span style="color:#6ee7b7; font-weight:800;">✅ Güvenli Dönüş: Kütle m değişse de ω_max = ${wMax.toFixed(2)} rad/s sabit kalır.</span>`);
+        }
+      }
+      requestAnimationFrame(renderLabLoop);
+    }
+
+    // =========================================================================
+    // 4. TAB 4: TEST QUESTIONS & APPLE PENCIL CANVAS
+    // =========================================================================
+    const mainQuestions = [
+      {
+        id: 'm0',
+        twinId: 't0',
+        title: 'Soru 1 — Eş Merkezli ve Kayışlı Kasnaklar',
+        text: 'Yarıçapları sırasıyla 2r ve r olan K ve L kasnakları eş merkezli olarak birbirine perçinlenmiştir. L kasnağı bir kayış yardımıyla yarıçapı 3r olan M kasnağına bağlıdır. Sistem sabit hızla döndürülürken K, L ve M kasnaklarının kenarlarındaki noktaların çizgisel süratleri v_K, v_L, v_M arasındaki ilişki nedir?',
+        svg: `<svg width="260" height="105" viewBox="0 0 260 105">
+          <circle cx="65" cy="52" r="38" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="65" cy="52" r="18" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <circle cx="195" cy="52" r="44" fill="none" stroke="#34d399" stroke-width="2"/>
+          <line x1="65" y1="34" x2="195" y2="8" stroke="#94a3b8" stroke-width="1.5"/>
+          <line x1="65" y1="70" x2="195" y2="96" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="20" y="20" fill="#38bdf8" font-size="11" font-weight="bold">K (2r)</text>
+          <text x="53" y="49" fill="#f59e0b" font-size="10" font-weight="bold">L(r)</text>
+          <text x="180" y="56" fill="#34d399" font-size="11" font-weight="bold">M (3r)</text>
+        </svg>`,
+        choices: [
+          'v_K = v_L = v_M',
+          'v_K > v_L = v_M',
+          'v_M > v_K > v_L',
+          'v_K = v_M > v_L',
+          'v_L > v_K > v_M'
+        ],
+        correct: 1,
+        explanation: 'Aynı kayışa bağlı L ve M kasnaklarının kenar çizgisel süratleri eşittir (v_L = v_M). Eş merkezli K ve L kasnaklarının ise açısal hızları (ω) eşittir; K’nin yarıçapı 2r olduğu için v_K = ω·(2r) > v_L = ω·r olur.'
+      },
+      {
+        id: 'm1',
+        twinId: 't1',
+        title: 'Soru 2 — Ortalama İvme Büyüklüğü',
+        text: 'Yarıçapı r = 3 m olan yatay çembersel pistte v = 6 m/s sabit süratle düzgün çembersel hareket yapan bir araç, K noktasından L noktasına 120° lik yay tarayarak 2 saniyede ulaşıyor. Aracın bu aralıktaki ortalama ivmesinin büyüklüğü kaç m/s² dir? (sin60° = √3 / 2)',
+        svg: `<svg width="220" height="100" viewBox="0 0 220 100">
+          <circle cx="110" cy="50" r="38" fill="none" stroke="#475569" stroke-width="2"/>
+          <circle cx="72" cy="50" r="4" fill="#38bdf8"/>
+          <circle cx="129" cy="17" r="4" fill="#f59e0b"/>
+          <text x="56" y="54" fill="#38bdf8" font-size="11" font-weight="bold">K</text>
+          <text x="136" y="18" fill="#f59e0b" font-size="11" font-weight="bold">L (120°)</text>
+        </svg>`,
+        choices: [
+          '3',
+          '3√3',
+          '6',
+          '6√3',
+          '12'
+        ],
+        correct: 1,
+        explanation: 'Ortalama ivme a_ort = |Δv⃗| / Δt bağıntısıyla bulunur. 120° dönüşte |Δv⃗| = 2·v·sin(60°) = 2·6·(√3/2) = 6√3 m/s olur. Süre Δt = 2 s olduğundan a_ort = 6√3 / 2 = 3√3 m/s² bulunur.'
+      },
+      {
+        id: 'm2',
+        twinId: 't2',
+        title: 'Soru 3 — Serbest Cisim Diyagramı Tuzak Sorusu',
+        text: 'Sürtünmesiz yatay bir masa üzerinde ucuna taş bağlanmış ip, masanın ortasındaki delikten geçirilerek alttan sabit bir kuvvetle tutuluyor ve taş düzgün çembersel hareket yapıyor. Taşa etki eden kuvvetler için aşağıdakilerden hangisi doğrudur?',
+        svg: `<svg width="230" height="95" viewBox="0 0 230 95">
+          <ellipse cx="115" cy="48" rx="75" ry="24" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="115" cy="48" r="4" fill="#94a3b8"/>
+          <line x1="115" y1="48" x2="185" y2="42" stroke="#f59e0b" stroke-width="2"/>
+          <circle cx="185" cy="42" r="6" fill="#f59e0b"/>
+          <text x="145" y="36" fill="#f59e0b" font-size="11" font-weight="bold">T</text>
+        </svg>`,
+        choices: [
+          'Taşa ağırlığı, yüzey tepkisi, ip gerilmesi ve dışa doğru merkezkaç kuvveti etki eder.',
+          'Taşa etki eden net kuvvet sıfırdır.',
+          'Taşa yalnızca ağırlığı, masanın normal tepki kuvveti ve ip gerilmesi etki eder.',
+          'Serbest cisim diyagramında merkeze doğru iki ayrı kuvvet (T ve F_merkezcil) gösterilir.',
+          'Taşın çizgisel hız vektörü sabit olduğundan ivmesi sıfırdır.'
+        ],
+        correct: 2,
+        explanation: 'Merkezcil kuvvet ayrı bir kuvvet değildir; bu sistemde merkezcil kuvvet görevini zaten ip gerilmesi (T) üstlenir. Ağırlık (mg) ile masa tepkisi (N) düşeyde birbirini dengeler.'
+      },
+      {
+        id: 'm3',
+        twinId: 't3',
+        title: 'Soru 4 — Düşey Düzlemde En Üst Nokta Şartı',
+        text: 'Uzunluğu r = 1,6 m olan ipin ucuna bağlı 2 kg kütleli cisim düşey düzlemde çembersel hareket yapıyor. Cismin yörüngenin en üst noktasından ip gevşemeden geçebilmesi için en üst noktadaki minimum sürati kaç m/s olmalıdır? (g = 10 m/s²)',
+        svg: `<svg width="200" height="100" viewBox="0 0 200 100">
+          <circle cx="100" cy="50" r="38" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/>
+          <line x1="100" y1="50" x2="100" y2="12" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="100" cy="12" r="6" fill="#f59e0b"/>
+          <text x="112" y="16" fill="#f59e0b" font-size="11" font-weight="bold">v_min = ?</text>
+        </svg>`,
+        choices: [
+          '0',
+          '2',
+          '4',
+          '8',
+          '16'
+        ],
+        correct: 2,
+        explanation: 'En üst noktadan geçebilme sınır şartı hızın sıfır olması değil, ip gerilmesinin sıfır olmasıdır (T_üst = 0). mg = m·v²/r ⇒ v_min = √(g·r) = √(10 · 1,6) = √16 = 4 m/s bulunur.'
+      },
+      {
+        id: 'm4',
+        twinId: 't4',
+        title: 'Soru 5 — Yatay Viraj ve Kütle Etkisi',
+        text: 'Sürtünme katsayısı k = 0,5 olan r = 80 m yarıçaplı yatay bir viraja giren 1200 kg kütleli otomobilin savrulmadan dönebileceği maksimum sürat v₁ dir. Otomobile 600 kg yük eklendiğinde maksimum sürat v₂ olduğuna göre v₁ ve v₂ kaç m/s dir? (g = 10 m/s²)',
+        svg: `<svg width="220" height="90" viewBox="0 0 220 90">
+          <path d="M 30 75 Q 110 10 190 75" fill="none" stroke="#38bdf8" stroke-width="4"/>
+          <rect x="96" y="34" width="28" height="14" rx="4" fill="#f59e0b"/>
+          <text x="82" y="72" fill="#94a3b8" font-size="11">r = 80 m, k = 0,5</text>
+        </svg>`,
+        choices: [
+          'v₁ = 20, v₂ = 20',
+          'v₁ = 20, v₂ = 15',
+          'v₁ = 40, v₂ = 20',
+          'v₁ = 20, v₂ = 30',
+          'v₁ = 10, v₂ = 10'
+        ],
+        correct: 0,
+        explanation: 'Yatay virajda k·m·g = m·v²/r denkleminde kütleler (m) sadeleşir. v_max = √(k·g·r) = √(0,5 · 10 · 80) = √400 = 20 m/s olup yük eklense dahi değişmez.'
+      },
+      {
+        id: 'm5',
+        twinId: 't5',
+        title: 'Soru 6 — Kaymadan Yuvarlanan Tekerlek',
+        text: 'Yatay düzlemde kaymadan yuvarlanarak ilerleyen O merkezli tekerleğin kütle merkezinin öteleme sürati v dir. Tekerlek üzerindeki en üst K noktasının yere göre anlık sürati v_K, yere değen en alt L noktasının yere göre anlık sürati v_L ise v_K + v_L toplamı kaç v dir?',
+        svg: `<svg width="200" height="95" viewBox="0 0 200 95">
+          <line x1="20" y1="82" x2="180" y2="82" stroke="#64748b" stroke-width="2"/>
+          <circle cx="100" cy="48" r="34" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="100" cy="14" r="4" fill="#34d399"/>
+          <circle cx="100" cy="82" r="4" fill="#f87171"/>
+          <text x="108" y="16" fill="#34d399" font-size="11" font-weight="bold">K</text>
+          <text x="108" y="78" fill="#f87171" font-size="11" font-weight="bold">L</text>
+        </svg>`,
+        choices: [
+          '1',
+          '2',
+          '3',
+          '4',
+          '0'
+        ],
+        correct: 1,
+        explanation: 'Kaymadan yuvarlanmada tepe noktası K’nin yere göre hızı v + ωr = 2v, yere temas eden L noktasının yere göre anlık hızı ise v - ωr = 0 dır. Toplamları 2v + 0 = 2v olur.'
+      }
+    ];
+
+    const twinQuestions = [
+      {
+        id: 't0',
+        parentIdx: 0,
+        title: 'İkiz Soru 1 — Dişli Çarklarda Hız Oranı',
+        text: 'Birbirine temas ederek dönen X (yarıçapı 3r) ve Y (yarıçapı r) dişlilerinden Y dişlisine eş merkezli Z (yarıçapı 2r) dişlisi perçinlenmiştir. X, Y ve Z dişlilerinin dış kenar çizgisel süratleri v_X, v_Y, v_Z arasındaki ilişki nedir?',
+        svg: `<svg width="240" height="95" viewBox="0 0 240 95">
+          <circle cx="65" cy="48" r="36" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="115" cy="48" r="14" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <circle cx="115" cy="48" r="26" fill="none" stroke="#34d399" stroke-width="2"/>
+          <text x="50" y="52" fill="#38bdf8" font-size="11" font-weight="bold">X(3r)</text>
+          <text x="145" y="34" fill="#34d399" font-size="11" font-weight="bold">Z(2r) &amp; Y(r)</text>
+        </svg>`,
+        choices: [
+          'v_Z > v_X = v_Y',
+          'v_X = v_Y = v_Z',
+          'v_X > v_Z > v_Y',
+          'v_Z > v_Y > v_X',
+          'v_Y > v_Z > v_X'
+        ],
+        correct: 0,
+        explanation: 'Birbirini döndüren X ve Y dişlilerinin kenar çizgisel süratleri eşittir (v_X = v_Y). Z dişlisi Y ile eş merkezli olduğundan açısal hızları aynıdır; Z’nin yarıçapı Y’nin 2 katı olduğu için v_Z = 2·v_Y > v_X = v_Y olur.'
+      },
+      {
+        id: 't1',
+        parentIdx: 1,
+        title: 'İkiz Soru 2 — Yarım Turda Ortalama İvme',
+        text: 'Sabit v = 8 m/s süratle çembersel yörüngede dolanan bir hareketli, yarım turu (180°) 4 saniyede tamamlıyor. Bu 4 saniyelik sürede hareketlinin ortalama ivmesinin büyüklüğü kaç m/s² dir?',
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90">
+          <circle cx="100" cy="45" r="34" fill="none" stroke="#475569" stroke-width="2"/>
+          <circle cx="66" cy="45" r="4" fill="#38bdf8"/>
+          <circle cx="134" cy="45" r="4" fill="#f59e0b"/>
+          <text x="52" y="49" fill="#38bdf8" font-size="11" font-weight="bold">A</text>
+          <text x="140" y="49" fill="#f59e0b" font-size="11" font-weight="bold">B (180°)</text>
+        </svg>`,
+        choices: [
+          '0',
+          '2',
+          '4',
+          '8',
+          '16'
+        ],
+        correct: 2,
+        explanation: 'Yarım turda hız vektörü tam tersine döner (+8 m/s den -8 m/s ye). Hız değişimi büyüklüğü |Δv⃗| = 8 - (-8) = 16 m/s olur. a_ort = 16 / 4 = 4 m/s² dir.'
+      },
+      {
+        id: 't2',
+        parentIdx: 2,
+        title: 'İkiz Soru 3 — Konik Sarkaç Kuvvet Diyagramı',
+        text: 'Tavana bağlı bir ipin ucundaki cisim yatay düzlemde düzgün çembersel hareket yaparak konik sarkaç oluşturuyor. Bu cisme etki eden gerçek kuvvetlerin toplam sayısı kaçtır?',
+        svg: `<svg width="200" height="95" viewBox="0 0 200 95">
+          <line x1="60" y1="10" x2="140" y2="10" stroke="#94a3b8" stroke-width="3"/>
+          <line x1="100" y1="10" x2="135" y2="70" stroke="#38bdf8" stroke-width="2"/>
+          <ellipse cx="100" cy="70" rx="35" ry="10" fill="none" stroke="#475569" stroke-dasharray="3 3"/>
+          <circle cx="135" cy="70" r="6" fill="#f59e0b"/>
+        </svg>`,
+        choices: [
+          '1 (Yalnızca merkezcil kuvvet)',
+          '2 (İp gerilmesi ve yerçekimi kuvveti)',
+          '3 (İp gerilmesi, yerçekimi ve merkezkaç kuvveti)',
+          '3 (İp gerilmesi, yerçekimi ve merkezcil kuvvet)',
+          '4'
+        ],
+        correct: 1,
+        explanation: 'Havada dönen konik sarkaçta cisme temas eden tek şey iptir (T) ve temas gerektirmeyen yerçekimi (mg) vardır. Merkezcil kuvvet bu ikisinin bileşkesidir; toplam 2 kuvvet etki eder.'
+      },
+      {
+        id: 't3',
+        parentIdx: 3,
+        title: 'İkiz Soru 4 — Düşey Raydan Çıkmama Şartı',
+        text: 'Sürtünmesiz düşey dairesel bir rayın içinde kayarak dönen m kütleli oyuncak araba, r = 0,9 m yarıçaplı rayın en üst noktasından raydan ayrılmadan geçebiliyor. Arabanın en üst noktadaki hızı en az kaç m/s dir? (g = 10 m/s²)',
+        svg: `<svg width="200" height="95" viewBox="0 0 200 95">
+          <circle cx="100" cy="48" r="36" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <rect x="92" y="13" width="16" height="9" rx="2" fill="#f59e0b"/>
+        </svg>`,
+        choices: [
+          '0',
+          '1,5',
+          '3',
+          '6',
+          '9'
+        ],
+        correct: 2,
+        explanation: 'Raydan ayrılmama sınır şartı yüzey normal tepkisinin sıfır olmasıdır (N = 0). mg = m·v²/r ⇒ v_min = √(10 · 0,9) = √9 = 3 m/s bulunur.'
+      },
+      {
+        id: 't4',
+        parentIdx: 4,
+        title: 'İkiz Soru 5 — Dönen Tablada Savrulma Sınırı',
+        text: 'Yatay bir tabla merkezinden geçen düşey eksen etrafında ω açısal hızıyla dönerken üzerindeki m kütleli cisim kaymadan durabiliyor. Cismin kütlesi 2m yapılıp aynı yere konulduğunda cismin savrulmaması için tablanın maksimum açısal hızı nasıl değişir?',
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90">
+          <ellipse cx="100" cy="52" rx="70" ry="20" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="132" y="42" width="14" height="10" fill="#f59e0b"/>
+        </svg>`,
+        choices: [
+          'Yarıya iner',
+          '2 katına çıkar',
+          'Değişmez',
+          '√2 katına çıkar',
+          'Dörtte birine iner'
+        ],
+        correct: 2,
+        explanation: 'k·m·g = m·ω²·r denkleminde kütleler (m) sadeleştiği için ω_max = √(k·g / r) kütleye bağlı değildir; değişmez.'
+      },
+      {
+        id: 't5',
+        parentIdx: 5,
+        title: 'İkiz Soru 6 — Tekerleğin Yan Noktasındaki Hız',
+        text: 'Yatay yolda kaymadan yuvarlanan tekerleğin kütle merkezi hızı v dir. Tekerleğin en üst noktasındaki hız büyüklüğü v₁, yatay çap hizasındaki sağ yan noktasının yere göre anlık hız büyüklüğü v₂ ise v₁ / v₂ oranı kaçtır?',
+        svg: `<svg width="200" height="95" viewBox="0 0 200 95">
+          <line x1="20" y1="82" x2="180" y2="82" stroke="#64748b" stroke-width="2"/>
+          <circle cx="100" cy="48" r="34" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="100" cy="14" r="4" fill="#34d399"/>
+          <circle cx="134" cy="48" r="4" fill="#f59e0b"/>
+        </svg>`,
+        choices: [
+          '1',
+          '√2',
+          '2',
+          '2√2',
+          '1/2'
+        ],
+        correct: 1,
+        explanation: 'En üst noktada v₁ = 2v dir. Sağ yan noktada ise öteleme (v sağa) ile dönme (v aşağı) birbirine dik olduğundan bileşke v₂ = v√2 olur. Oran 2v / (v√2) = √2 dir.'
+      }
+    ];
+
+    let testMode = 'main';
+    let currentQObj = mainQuestions[0];
+
+    function initTestTab() {
+      renderQuestionList();
+      loadQuestion(mainQuestions[0]);
+      initDrawCanvas();
+    }
+
+    function setTestMode(mode) {
+      testMode = mode;
+      document.getElementById('pillMain').classList.toggle('active', mode === 'main');
+      document.getElementById('pillTwin').classList.toggle('active', mode === 'twin');
+      document.getElementById('pillReview').classList.toggle('active', mode === 'review');
+
+      const list = getActiveQuestionPool();
+      renderQuestionList();
+      if (list.length > 0) {
+        loadQuestion(list[0]);
+      } else {
+        document.getElementById('qHeaderTitle').textContent = 'Bu sekmede henüz soru yok';
+        document.getElementById('qText').textContent = mode === 'twin'
+          ? 'Ana testte yanlış yaptığın soruların İkiz Soruları burada otomatik açılır.'
+          : 'Yanlış yaptığın sorular aralıklı tekrar için burada toplanır.';
+        document.getElementById('qDiagram').innerHTML = '';
+        document.getElementById('choicesList').innerHTML = '';
+        document.getElementById('feedbackPanel').className = 'feedback-panel';
+      }
+    }
+
+    function getActiveQuestionPool() {
+      if (testMode === 'main') return mainQuestions;
+      if (testMode === 'twin') {
+        return appState.unlockedTwins.map(idx => twinQuestions[idx]).filter(Boolean);
+      }
+      const all = [...mainQuestions, ...twinQuestions];
+      return appState.reviewList.map(r => all.find(q => q.id === r.id)).filter(Boolean);
+    }
+
+    function renderQuestionList() {
+      const strip = document.getElementById('qNavStrip');
+      const pool = getActiveQuestionPool();
+      strip.innerHTML = pool.map((q, idx) => {
+        const ans = appState.answers[q.id];
+        let cls = 'q-num-btn';
+        if (currentQObj && currentQObj.id === q.id) cls += ' active';
+        if (ans) cls += ans.correct ? ' solved-ok' : ' solved-err';
+        return `<button class="${cls}" onclick="selectPoolQuestion(${idx})">${idx + 1}</button>`;
+      }).join('');
+    }
+
+    function selectPoolQuestion(idx) {
+      const pool = getActiveQuestionPool();
+      if (pool[idx]) loadQuestion(pool[idx]);
+    }
+
+    function loadQuestion(qObj) {
+      currentQObj = qObj;
+      renderQuestionList();
+
+      document.getElementById('qHeaderTitle').textContent = qObj.title;
+      document.getElementById('qTypeBadge').textContent = qObj.id.startsWith('t') ? '🔓 İkiz Soru' : 'Ana Test Sorusu';
+      document.getElementById('qText').textContent = qObj.text;
+      document.getElementById('qDiagram').innerHTML = qObj.svg || '';
+
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      const savedAns = appState.answers[qObj.id];
+
+      document.getElementById('choicesList').innerHTML = qObj.choices.map((ch, idx) => {
+        let cls = 'choice-btn';
+        if (savedAns) {
+          if (idx === qObj.correct) cls += ' correct';
+          else if (idx === savedAns.choice && !savedAns.correct) cls += ' wrong';
+        }
+        return `
+          <button class="${cls}" onclick="submitChoice(${idx})">
+            <span class="choice-letter">${letters[idx]}</span>
+            <span>${ch}</span>
+          </button>
+        `;
+      }).join('');
+
+      updateFeedbackUI(qObj, savedAns);
+      restoreCanvasDrawing(qObj.id);
+    }
+
+    function submitChoice(choiceIdx) {
+      const qObj = currentQObj;
+      const isCorrect = choiceIdx === qObj.correct;
+
+      appState.answers[qObj.id] = { choice: choiceIdx, correct: isCorrect };
+
+      if (!isCorrect) {
+        if (qObj.id.startsWith('m')) {
+          const mIdx = parseInt(qObj.id.slice(1), 10);
+          if (!appState.unlockedTwins.includes(mIdx)) {
+            appState.unlockedTwins.push(mIdx);
+          }
+        }
+        if (!appState.reviewList.some(r => r.id === qObj.id)) {
+          appState.reviewList.push({ id: qObj.id, title: qObj.title });
+        }
+      }
+
+      saveState();
+      loadQuestion(qObj);
+    }
+
+    function updateFeedbackUI(qObj, savedAns) {
+      const panel = document.getElementById('feedbackPanel');
+      const msgEl = document.getElementById('feedbackMsg');
+      const xraySec = document.getElementById('xraySection');
+
+      if (!savedAns) {
+        panel.className = 'feedback-panel';
+        xraySec.style.display = 'none';
+        return;
+      }
+
+      if (savedAns.correct) {
+        panel.className = 'feedback-panel show ok';
+        msgEl.innerHTML = `✅ <strong>Doğru Cevap!</strong> ${qObj.explanation}`;
+        xraySec.style.display = 'none';
+      } else {
+        panel.className = 'feedback-panel show err';
+        msgEl.innerHTML = `❌ <strong>Yanlış Seçim.</strong> ${qObj.explanation}`;
+        xraySec.style.display = 'block';
+
+        const tags = ['İşlem Hatası', 'Tuzak Kelimeyi Görmedim', 'Kavram Yanılgısı'];
+        const activeTag = appState.xrayTags[qObj.id] || '';
+        document.getElementById('xrayTags').innerHTML = tags.map(t => `
+          <button class="xray-btn ${activeTag === t ? 'active' : ''}" onclick="setXrayTag('${t}')">${t}</button>
+        `).join('');
+
+        const twinBtn = document.getElementById('btnOpenTwin');
+        twinBtn.style.display = qObj.id.startsWith('m') ? 'inline-block' : 'none';
+      }
+    }
+
+    function setXrayTag(tag) {
+      appState.xrayTags[currentQObj.id] = tag;
+      saveState();
+      updateFeedbackUI(currentQObj, appState.answers[currentQObj.id]);
+      showToast(`Hata Röntgeni: "${tag}" kaydedildi.`);
+    }
+
+    function openCurrentTwin() {
+      if (!currentQObj.id.startsWith('m')) return;
+      const mIdx = parseInt(currentQObj.id.slice(1), 10);
+      testMode = 'twin';
+      document.getElementById('pillMain').classList.remove('active');
+      document.getElementById('pillTwin').classList.add('active');
+      document.getElementById('pillReview').classList.remove('active');
+      renderQuestionList();
+      loadQuestion(twinQuestions[mIdx]);
+      showToast('İkiz soru açıldı!');
+    }
+
+    // =========================================================================
+    // APPLE PENCIL DRAWING CANVAS (STRICT SCROLL LOCK ON STYLUS)
+    // =========================================================================
+    let drawCanvas, drawCtx;
+    let isDrawing = false;
+    let penColor = '#f8fafc';
+    let penWidth = 2.4;
+    let isEraser = false;
+    let palmRejectionEnabled = true;
+    let pageScrollLocked = false;
+
+    function initDrawCanvas() {
+      drawCanvas = document.getElementById('drawCanvas');
+      drawCtx = drawCanvas.getContext('2d');
+      resizeDrawCanvas();
+
+      const wrapper = document.getElementById('canvasWrapper');
+      ['touchstart', 'touchmove', 'touchend'].forEach(evtName => {
+        wrapper.addEventListener(evtName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }, { passive: false });
+      });
+
+      drawCanvas.addEventListener('pointerdown', handlePointerDown, { passive: false });
+      drawCanvas.addEventListener('pointermove', handlePointerMove, { passive: false });
+      drawCanvas.addEventListener('pointerup', handlePointerUp, { passive: false });
+      drawCanvas.addEventListener('pointercancel', handlePointerUp, { passive: false });
+    }
+
+    function resizeDrawCanvas() {
+      if (!drawCanvas) return;
+      const rect = drawCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const tempImg = drawCanvas.width > 0 ? drawCanvas.toDataURL() : null;
+      drawCanvas.width = rect.width;
+      drawCanvas.height = rect.height;
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+      if (tempImg && currentQObj) {
+        restoreCanvasDrawing(currentQObj.id);
+      }
+    }
+
+    function getCanvasCoords(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    function handlePointerDown(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (palmRejectionEnabled && e.pointerType === 'touch') return;
+
+      isDrawing = true;
+      if (drawCanvas.setPointerCapture) {
+        try { drawCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+
+      const pt = getCanvasCoords(e);
+      drawCtx.beginPath();
+      drawCtx.moveTo(pt.x, pt.y);
+    }
+
+    function handlePointerMove(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!isDrawing) return;
+      if (palmRejectionEnabled && e.pointerType === 'touch') return;
+
+      const pt = getCanvasCoords(e);
+      if (isEraser) {
+        drawCtx.globalCompositeOperation = 'destination-out';
+        drawCtx.lineWidth = penWidth;
+      } else {
+        drawCtx.globalCompositeOperation = 'source-over';
+        drawCtx.strokeStyle = penColor;
+        const pressureFactor = e.pressure && e.pressure > 0 ? (0.65 + e.pressure * 0.7) : 1;
+        drawCtx.lineWidth = penWidth * pressureFactor;
+      }
+
+      drawCtx.lineTo(pt.x, pt.y);
+      drawCtx.stroke();
+    }
+
+    function handlePointerUp(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!isDrawing) return;
+      isDrawing = false;
+      drawCtx.closePath();
+      saveCurrentCanvasDrawing();
+    }
+
+    function selectPenTool(toolName, color, width, btn) {
+      document.querySelectorAll('.pen-btn[data-tool]').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (toolName === 'eraser') {
+        isEraser = true;
+        penWidth = width;
+      } else {
+        isEraser = false;
+        penColor = color;
+        penWidth = width;
+      }
+    }
+
+    function togglePalmRejection() {
+      palmRejectionEnabled = !palmRejectionEnabled;
+      const btn = document.getElementById('btnPalmReject');
+      btn.classList.toggle('palm-active', palmRejectionEnabled);
+      btn.textContent = palmRejectionEnabled ? '✒️ Sadece Kalem: AÇIK' : '✋ Parmak + Kalem: AÇIK';
+      showToast(palmRejectionEnabled ? 'Avuç içi reddi aktif.' : 'Parmakla çizim aktif.');
+    }
+
+    function togglePageScrollLock() {
+      pageScrollLocked = !pageScrollLocked;
+      document.body.classList.toggle('scroll-locked', pageScrollLocked);
+      const btn = document.getElementById('btnScrollLock');
+      btn.classList.toggle('lock-active', pageScrollLocked);
+      btn.textContent = pageScrollLocked ? '🔒 Sayfa Kilidi: AÇIK' : '🔓 Sayfa Kilidi: KAPALI';
+    }
+
+    function clearCurrentCanvas() {
+      if (!drawCtx || !drawCanvas) return;
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      if (currentQObj) {
+        delete appState.drawings[currentQObj.id];
+        saveState();
+      }
+    }
+
+    function saveCurrentCanvasDrawing() {
+      if (!currentQObj || !drawCanvas) return;
+      appState.drawings[currentQObj.id] = drawCanvas.toDataURL('image/png');
+      saveState();
+    }
+
+    function restoreCanvasDrawing(qId) {
+      if (!drawCtx || !drawCanvas) return;
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      const dataUrl = appState.drawings[qId];
+      if (!dataUrl) return;
+      const img = new Image();
+      img.onload = function () {
+        drawCtx.globalCompositeOperation = 'source-over';
+        drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+      };
+      img.src = dataUrl;
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      resizeSimCanvas();
+      resizeDrawCanvas();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderStats();
+      initVideoTab();
+      initTfDrill();
+      setLabScenario(0, document.querySelector('.lab-btn'));
+      resizeSimCanvas();
+      renderLabLoop();
+      initTestTab();
+    });
+  </script>
+</body>
+</html>
