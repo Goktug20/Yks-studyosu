@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Türev Kavgası: Newton vs Leibniz - Shorts</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      background-color: #03050a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    #wrapper {
+      position: relative;
+      height: 100vh;
+      aspect-ratio: 9 / 16;
+      max-width: 100vw;
+      background: #070a14;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.95);
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.92), rgba(3, 5, 10, 0.97));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px;
+      text-align: center;
+      z-index: 10;
+      transition: opacity 0.3s ease;
+    }
+    #overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid #f59e0b;
+      color: #fbbf24;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      color: #f8fafc;
+      font-size: 26px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+    p {
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 28px;
+      max-width: 310px;
+    }
+    button {
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      color: #fff;
+      border: none;
+      padding: 15px 32px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(220, 38, 38, 0.45);
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <div id="wrapper">
+    <canvas id="stage" width="1080" height="1920"></canvas>
+    <div id="overlay">
+      <div class="badge">9:16 SİNEMATİK SHORTS • 55 SN</div>
+      <h1>Türev Kavgası:<br>Newton vs. Leibniz</h1>
+      <p>Başlat'a bastığında 3 saniyelik geri sayım başlar ve arayüz gizlenir. iPad ekran kaydını başlatıp tam ekran kaydedebilirsin.</p>
+      <button id="startBtn">▶ Animasyonu Başlat</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const overlay = document.getElementById("overlay");
+    const startBtn = document.getElementById("startBtn");
+
+    const W = 1080;
+    const H = 1920;
+    const TOTAL_DURATION = 55.0;
+
+    let state = "idle"; // idle | countdown | playing | finished
+    let countdownVal = 3.0;
+    let elapsed = 0;
+    let lastTime = 0;
+
+    // Atmosfer parçacıkları (toz, kıvılcım, semboller)
+    const particles = Array.from({ length: 55 }, (_, i) => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1.5 + Math.random() * 3.5,
+      vx: (Math.random() - 0.5) * 28,
+      vy: -15 - Math.random() * 35,
+      alpha: 0.2 + Math.random() * 0.6,
+      phase: Math.random() * Math.PI * 2,
+      symbol: i % 9 === 0 ? ["dx", "dy", "∫", "ẋ", "Δx", "∞"][i % 6] : null
+    }));
+
+    function clamp(v, min = 0, max = 1) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function easeOutCubic(t) {
+      t = clamp(t);
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOut(t) {
+      t = clamp(t);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function segProgress(t, start, end) {
+      return clamp((t - start) / (end - start));
+    }
+
+    // Dinamik Atmosfer Arka Planı
+    function drawAtmosphere(t, theme) {
+      // Tema bazlı radyal ışık
+      const grad = ctx.createRadialGradient(W / 2, H * 0.42, 80, W / 2, H * 0.5, H * 0.78);
+      if (theme === "greece") {
+        grad.addColorStop(0, "#24190e");
+        grad.addColorStop(0.55, "#110d0a");
+        grad.addColorStop(1, "#05060a");
+      } else if (theme === "baroque") {
+        grad.addColorStop(0, "#1c152e");
+        grad.addColorStop(0.55, "#0c0f1d");
+        grad.addColorStop(1, "#04060c");
+      } else if (theme === "clash") {
+        grad.addColorStop(0, "#2b0f18");
+        grad.addColorStop(0.55, "#110a16");
+        grad.addColorStop(1, "#04050a");
+      } else {
+        grad.addColorStop(0, "#0b2229");
+        grad.addColorStop(0.55, "#07101c");
+        grad.addColorStop(1, "#03060c");
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Hafif hareketli perspektif ızgara
+      ctx.strokeStyle =
+        theme === "greece"
+          ? "rgba(245, 158, 11, 0.06)"
+          : theme === "clash"
+          ? "rgba(244, 63, 94, 0.07)"
+          : "rgba(56, 189, 248, 0.06)";
+      ctx.lineWidth = 2;
+      const step = 90;
+      const ox = (t * 16) % step;
+      const oy = (t * 10) % step;
+      for (let x = ox; x < W; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = oy; y < H; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      // Uçuşan parçacıklar ve hayalet matematik sembolleri
+      particles.forEach((p, idx) => {
+        const px = (p.x + p.vx * t + W * 10) % W;
+        const py = (p.y + p.vy * t + H * 10) % H;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 3 + p.phase);
+        const color =
+          theme === "greece"
+            ? `rgba(251, 191, 36, ${p.alpha * pulse})`
+            : theme === "clash"
+            ? `rgba(251, 113, 133, ${p.alpha * pulse})`
+            : `rgba(56, 189, 248, ${p.alpha * pulse})`;
+
+        if (p.symbol && theme !== "greece") {
+          ctx.fillStyle = color;
+          ctx.font = "italic 700 26px Georgia, serif";
+          ctx.textAlign = "center";
+          ctx.fillText(p.symbol, px, py);
+        } else {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // Sinematik kenar karartması (Vignette)
+      const vig = ctx.createRadialGradient(W / 2, H / 2, W * 0.35, W / 2, H / 2, H * 0.72);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.62)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      // Üst zaman çubuğu
+      const pct = clamp(t / TOTAL_DURATION);
+      ctx.fillStyle = "rgba(255,255,255,0.1)";
+      ctx.fillRect(60, 52, W - 120, 8);
+      ctx.fillStyle = theme === "greece" ? "#fbbf24" : theme === "clash" ? "#f43f5e" : "#34d399";
+      ctx.fillRect(60, 52, (W - 120) * pct, 8);
+    }
+
+    function drawHeader(tag, tagColor, title, subtitle, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.strokeStyle = tagColor;
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, 85, 110, 460, 54, 27, true, true);
+
+      ctx.fillStyle = tagColor;
+      ctx.font = "800 25px -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(tag, 115, 146);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "900 58px -apple-system, sans-serif";
+      ctx.fillText(title, 85, 245);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "500 32px -apple-system, sans-serif";
+      wrapText(ctx, subtitle, 85, 305, W - 170, 44);
+
+      ctx.restore();
+    }
+
+    // Shorts alt arayüzüne çarpmayan güvenli alt kart
+    function drawBottomCard(text, accentColor, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "rgba(10, 15, 28, 0.92)";
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 3;
+      roundRect(ctx, 80, 1460, W - 160, 220, 30, true, true);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "600 35px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      wrapTextCenter(ctx, text, W / 2, 1540, W - 230, 48);
+      ctx.restore();
+    }
+
+    // =========================================================
+    // KARAKTER ÇİZİMLERİ (KARE KARE CANLI ANİMASYONLU)
+    // =========================================================
+
+    // 1. Aşil (Koşan Antik Yunan Savaşçısı)
+    function drawAchilles(x, y, scale, t) {
+      ctx.save();
+      const bounce = Math.abs(Math.sin(t * 14)) * 14;
+      ctx.translate(x, y - bounce);
+      ctx.scale(scale, scale);
+
+      const stride = Math.sin(t * 14);
+      const capeWave = Math.sin(t * 12) * 18;
+
+      // Dalgalanan Kızıl Pelerin
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(-15, -75);
+      ctx.quadraticCurveTo(-85, -55 + capeWave, -135, -15 - capeWave * 0.7);
+      ctx.lineTo(-110, 25 + capeWave * 0.5);
+      ctx.quadraticCurveTo(-55, -10, -10, -35);
+      ctx.closePath();
+      ctx.fill();
+
+      // Arka Bacak
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 14;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, -15);
+      ctx.lineTo(-stride * 38, 25);
+      ctx.lineTo(-stride * 45 - 15, 65);
+      ctx.stroke();
+
+      // Ön Bacak
+      ctx.strokeStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.moveTo(0, -15);
+      ctx.lineTo(stride * 42, 22);
+      ctx.lineTo(stride * 35 + 18, 65);
+      ctx.stroke();
+
+      // Bronz Zırh Gövde
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.roundRect(-20, -82, 42, 70, 14);
+      ctx.fill();
+
+      // Kalkan (Sol kolda parlayan bronz disk)
+      ctx.fillStyle = "#b45309";
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(14 + stride * 8, -48, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Kafa ve Korint Miğferi
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath();
+      ctx.arc(6, -108, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Miğfer Sorgucu (At Kılı)
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.moveTo(-12, -126);
+      ctx.quadraticCurveTo(5, -158, 28, -132 + capeWave * 0.3);
+      ctx.quadraticCurveTo(8, -136, -12, -126);
+      ctx.fill();
+
+      // Miğfer Gövdesi
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath();
+      ctx.arc(6, -110, 22, Math.PI, Math.PI * 2.15);
+      ctx.lineTo(26, -96);
+      ctx.lineTo(12, -96);
+      ctx.lineTo(12, -106);
+      ctx.lineTo(-14, -96);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 2. Kaplumbağa (Adım Adım İlerleyen)
+    function drawTortoise(x, y, scale, t) {
+      ctx.save();
+      const step = Math.sin(t * 7);
+      ctx.translate(x, y - Math.abs(step) * 4);
+      ctx.scale(scale, scale);
+
+      // Bacaklar
+      ctx.fillStyle = "#15803d";
+      ctx.beginPath();
+      ctx.roundRect(-34 + step * 6, -16, 16, 22, 6);
+      ctx.roundRect(18 - step * 6, -16, 16, 22, 6);
+      ctx.fill();
+
+      // Kafa
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(46, -24 + step * 2, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#052e16";
+      ctx.beginPath();
+      ctx.arc(50, -27 + step * 2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Kabuk
+      ctx.fillStyle = "#166534";
+      ctx.strokeStyle = "#86efac";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -14, 42, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Kabuk desen çizgileri
+      ctx.beginPath();
+      ctx.moveTo(-20, -14);
+      ctx.lineTo(-10, -48);
+      ctx.moveTo(20, -14);
+      ctx.lineTo(10, -48);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // 3. Isaac Newton Portresi (Canlı Animasyonlu Gravür Stil)
+    function drawNewtonPortrait(cx, cy, scale, t, isAngry = false) {
+      ctx.save();
+      const breathe = Math.sin(t * 2.4) * 5;
+      const hairSway = Math.sin(t * 2.8) * 6;
+      const blink = Math.sin(t * 1.7) > 0.97 ? 0.15 : 1;
+
+      ctx.translate(cx, cy + breathe);
+      ctx.scale(scale, scale);
+
+      // Arka Aura Halkası
+      const aura = ctx.createRadialGradient(0, -20, 20, 0, -20, 175);
+      aura.addColorStop(0, isAngry ? "rgba(244, 63, 94, 0.38)" : "rgba(56, 189, 248, 0.35)");
+      aura.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, -20, 175, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Çerçeve Madalyonu
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = isAngry ? "#f43f5e" : "#38bdf8";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, -15, 145, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, -15, 140, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Arka Omuzlara Dökülen Dalgalı Gümüş Saçlar
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(-65, -75);
+      ctx.bezierCurveTo(-105, -20, -95 + hairSway, 55, -75 + hairSway, 115);
+      ctx.lineTo(75 - hairSway, 115);
+      ctx.bezierCurveTo(95 - hairSway, 55, 105, -20, 65, -75);
+      ctx.closePath();
+      ctx.fill();
+
+      // Koyu Ceket
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.ellipse(0, 115, 105, 65, 0, Math.PI, 0);
+      ctx.fill();
+
+      // Beyaz Fular (Cravat)
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(-22, 48);
+      ctx.lineTo(22, 48);
+      ctx.lineTo(14, 115);
+      ctx.lineTo(-14, 115);
+      ctx.closePath();
+      ctx.fill();
+
+      // Yüz
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.ellipse(0, -25, 48, 62, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Keskin Elmacık & Burun Gölgesi
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, -32);
+      ctx.lineTo(-5, -8);
+      ctx.lineTo(6, -5);
+      ctx.stroke();
+
+      // Kaşlar (Keskin ve ciddi)
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(-30, -44);
+      ctx.lineTo(-10, isAngry ? -37 : -41);
+      ctx.moveTo(30, -44);
+      ctx.lineTo(10, isAngry ? -37 : -41);
+      ctx.stroke();
+
+      // Gözler (Kırpma ve parıltı)
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.ellipse(-20, -32, 6, 4.5 * blink, 0, 0, Math.PI * 2);
+      ctx.ellipse(20, -32, 6, 4.5 * blink, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ağız (Kararlı çizgi)
+      ctx.strokeStyle = "#9a3412";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-14, 14);
+      ctx.quadraticCurveTo(0, isAngry ? 9 : 16, 14, 14);
+      ctx.stroke();
+
+      // Ön Dalgalı Saç Tutamları
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.moveTo(0, -90);
+      ctx.bezierCurveTo(-55, -90, -78 + hairSway * 0.6, -20, -64 + hairSway, 65);
+      ctx.bezierCurveTo(-48, 20, -46, -45, -24, -68);
+      ctx.quadraticCurveTo(0, -78, 24, -68);
+      ctx.bezierCurveTo(46, -45, 48, 20, 64 - hairSway, 65);
+      ctx.bezierCurveTo(78 - hairSway * 0.6, -20, 55, -90, 0, -90);
+      ctx.fill();
+
+      ctx.restore();
+
+      // Yüzen Elma İkonu (Sağ üstte süzülen)
+      const appleY = -105 + Math.sin(t * 3.5) * 8;
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(118, appleY, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(118, appleY - 16);
+      ctx.lineTo(126, appleY - 26);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // 4. Gottfried Wilhelm Leibniz Portresi (Barok Peruklu Canlı Animasyon)
+    function drawLeibnizPortrait(cx, cy, scale, t, isAngry = false) {
+      ctx.save();
+      const breathe = Math.sin(t * 2.4 + 1.2) * 5;
+      const wigBounce = Math.sin(t * 3.1) * 5;
+      const blink = Math.sin(t * 1.9 + 2) > 0.97 ? 0.15 : 1;
+
+      ctx.translate(cx, cy + breathe);
+      ctx.scale(scale, scale);
+
+      // Arka Aura Halkası
+      const aura = ctx.createRadialGradient(0, -20, 20, 0, -20, 175);
+      aura.addColorStop(0, isAngry ? "rgba(244, 63, 94, 0.38)" : "rgba(251, 191, 36, 0.35)");
+      aura.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, -20, 175, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Çerçeve Madalyonu
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = isAngry ? "#f43f5e" : "#fbbf24";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, -15, 145, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, -15, 140, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Görkemli Koyu Barok Peruk (Arka Katman)
+      ctx.fillStyle = "#312e81";
+      ctx.beginPath();
+      ctx.arc(-42, -72 + wigBounce * 0.4, 44, 0, Math.PI * 2);
+      ctx.arc(42, -72 + wigBounce * 0.4, 44, 0, Math.PI * 2);
+      ctx.arc(0, -82 + wigBounce * 0.4, 48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Peruk Bukleleri
+      ctx.fillStyle = "#1e1b4b";
+      [-74, -68, -60, 60, 68, 74].forEach((bx, i) => {
+        const by = -20 + (i % 3) * 34 + wigBounce * 0.6;
+        ctx.beginPath();
+        ctx.arc(bx, by, 24, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Kadife Ceket
+      ctx.fillStyle = "#4c1d95";
+      ctx.beginPath();
+      ctx.ellipse(0, 115, 108, 65, 0, Math.PI, 0);
+      ctx.fill();
+
+      // Dantelli Yaka
+      ctx.fillStyle = "#fef3c7";
+      ctx.beginPath();
+      ctx.moveTo(-26, 48);
+      ctx.lineTo(26, 48);
+      ctx.lineTo(20, 115);
+      ctx.lineTo(-20, 115);
+      ctx.closePath();
+      ctx.fill();
+
+      // Yüz
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.ellipse(0, -20, 47, 58, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Burun
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, -28);
+      ctx.lineTo(5, -5);
+      ctx.lineTo(-4, -2);
+      ctx.stroke();
+
+      // Kaşlar
+      ctx.strokeStyle = "#1e1b4b";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(-29, -40);
+      ctx.lineTo(-9, isAngry ? -33 : -38);
+      ctx.moveTo(29, -40);
+      ctx.lineTo(9, isAngry ? -33 : -38);
+      ctx.stroke();
+
+      // Gözler
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.ellipse(-19, -28, 6, 4.5 * blink, 0, 0, Math.PI * 2);
+      ctx.ellipse(19, -28, 6, 4.5 * blink, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hafif özgüvenli tebessüm / ciddi ifade
+      ctx.strokeStyle = "#9a3412";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-15, 14);
+      ctx.quadraticCurveTo(0, isAngry ? 10 : 21, 15, 14);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Yüzen Tüy Kalem İkonu (Sol üstte süzülen)
+      const quillY = -100 + Math.cos(t * 3.5) * 8;
+      ctx.save();
+      ctx.translate(-115, quillY);
+      ctx.rotate(-0.45);
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 9, 32, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, -32);
+      ctx.lineTo(0, 38);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // =========================================================
+    // SAHNE 1: ZENON'UN AŞİL VE KAPLUMBAĞA PARADOKSU (0 - 13 sn)
+    // =========================================================
+    function renderScene1(t) {
+      const p = segProgress(t, 0, 13);
+      const fade = p < 0.07 ? p / 0.07 : p > 0.93 ? (1 - p) / 0.07 : 1;
+
+      drawHeader(
+        "1. M.Ö. 450 • ZENON PARADOKSU",
+        "#fbbf24",
+        "Aşil ve Kaplumbağa",
+        "Hızlı olan Aşil, öndeki kaplumbağayı matematiksel olarak neden geçemez?",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // Kamera hafif yakınlaşma efekti (6. saniyeden sonra daralan aralığa zoom)
+      const zoomP = easeInOut(segProgress(t, 6.0, 12.0));
+      const camScale = 1 + zoomP * 0.22;
+      ctx.translate(W / 2, 860);
+      ctx.scale(camScale, camScale);
+      ctx.translate(-W / 2, -860);
+
+      // Antik Mermer Yarış Pisti
+      ctx.fillStyle = "rgba(30, 27, 24, 0.85)";
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 4;
+      roundRect(ctx, 85, 680, W - 170, 340, 28, true, true);
+
+      // Pist zemini
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(130, 930);
+      ctx.lineTo(W - 130, 930);
+      ctx.stroke();
+
+      // Zenon'un sonsuz bölünen mesafe çizgileri (1/2, 1/4, 1/8, 1/16...)
+      const trackStart = 210;
+      const trackEnd = 860;
+      const raceP = easeOutCubic(segProgress(t, 1.0, 11.5));
+
+      // Kaplumbağa konumu (önde başlar, yavaşça ilerler)
+      const tortX = 560 + raceP * 260;
+      // Aşil konumu (arkadan hızla yaklaşır ama her adımda yarı mesafeyi kapatır)
+      const achX = trackStart + (tortX - 85 - trackStart) * (0.2 + 0.78 * raceP);
+
+      // Aradaki kapanan mesafe vurgusu
+      ctx.fillStyle = "rgba(244, 63, 94, 0.22)";
+      ctx.fillRect(achX + 35, 760, Math.max(8, tortX - achX - 75), 170);
+
+      // Bölünme işaretleri
+      [0.5, 0.75, 0.875, 0.9375].forEach((ratio, idx) => {
+        const mx = trackStart + (trackEnd - trackStart) * ratio;
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
+        ctx.setLineDash([8, 8]);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(mx, 740);
+        ctx.lineTo(mx, 930);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "700 22px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`1/${Math.pow(2, idx + 1)}`, mx, 725);
+      });
+
+      // Karakterleri Çiz
+      drawAchilles(achX, 865, 1.05, t);
+      drawTortoise(tortX, 928, 1.15, t);
+
+      // Mesafe etiketi
+      ctx.fillStyle = "#fb7185";
+      ctx.font = "800 32px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Δx → 0  (Sonsuz Küçük Adımlar)", (achX + tortX) / 2, 1085);
+
+      ctx.restore();
+
+      drawBottomCard(
+        "Sonsuz tane küçülen zaman dilimini toplamak için 17. yüzyıla kadar beklemek gerekecekti!",
+        "#fbbf24",
+        fade
+      );
+    }
+
+    // =========================================================
+    // SAHNE 2: İKİ DAHİ, TEK FİKİR (13 - 26 sn)
+    // =========================================================
+    function renderScene2(t) {
+      const p = segProgress(t, 13, 26);
+      const fade = p < 0.07 ? p / 0.07 : p > 0.93 ? (1 - p) / 0.07 : 1;
+
+      drawHeader(
+        "2. 1666 vs 1675 • İKİ DAHİ",
+        "#38bdf8",
+        "Bağımsız Keşif",
+        "Avrupa'nın iki farklı köşesinde aynı anda değişimin matematiği doğdu",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // Üst Blok: Isaac Newton (13.5 sn'den itibaren)
+      const pN = easeOutCubic(segProgress(t, 13.5, 16.0));
+      ctx.save();
+      ctx.translate((1 - pN) * -140, 0);
+      ctx.globalAlpha = fade * pN;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 85, 430, W - 170, 440, 32, true, true);
+
+      drawNewtonPortrait(275, 665, 1.02, t, false);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "800 30px -apple-system, sans-serif";
+      ctx.fillText("1666 • İNGİLTERE", 465, 515);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "900 44px -apple-system, sans-serif";
+      ctx.fillText("Isaac Newton", 465, 572);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "500 29px -apple-system, sans-serif";
+      wrapText(ctx, "Veba karantinasında 'Flüksiyon' adını verdiği yöntemi buldu ama yayınlamadı.", 465, 625, 490, 40);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "800 44px Georgia, serif";
+      ctx.fillText("Notasyonu:  ẋ , ẏ", 465, 815);
+      ctx.restore();
+
+      // Alt Blok: Gottfried Wilhelm Leibniz (18.5 sn'den itibaren)
+      const pL = easeOutCubic(segProgress(t, 18.5, 21.0));
+      ctx.save();
+      ctx.translate((1 - pL) * 140, 0);
+      ctx.globalAlpha = fade * pL;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 85, 920, W - 170, 440, 32, true, true);
+
+      drawLeibnizPortrait(805, 1155, 1.02, t, false);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 30px -apple-system, sans-serif";
+      ctx.fillText("1675 • PARİS / ALMANYA", 125, 1005);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "900 44px -apple-system, sans-serif";
+      ctx.fillText("G. W. Leibniz", 125, 1062);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "500 29px -apple-system, sans-serif";
+      wrapText(ctx, "Tamamen bağımsız olarak sonsuz küçük farkları buldu ve 1684'te ilk yayınlayan oldu.", 125, 1115, 490, 40);
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 44px Georgia, serif";
+      ctx.fillText("Notasyonu:  dy / dx", 125, 1305);
+      ctx.restore();
+
+      drawBottomCard(
+        "İkisi de aynı zirveye farklı yollardan tırmanmıştı; ama asıl fırtına şimdi kopacaktı!",
+        "#38bdf8",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // =========================================================
+    // SAHNE 3: YÜZYILIN MATEMATİK KAVGASI (26 - 38 sn)
+    // =========================================================
+    function renderScene3(t) {
+      const p = segProgress(t, 26, 38);
+      const fade = p < 0.07 ? p / 0.07 : p > 0.93 ? (1 - p) / 0.07 : 1;
+
+      // Çarpışma anında ekran sarsıntısı (27.5 - 28.3 sn arası)
+      const shakeTime = segProgress(t, 27.5, 28.4);
+      const shakeAmt = shakeTime > 0 && shakeTime < 1 ? (1 - shakeTime) * 18 : 0;
+      const sx = (Math.random() - 0.5) * shakeAmt;
+      const sy = (Math.random() - 0.5) * shakeAmt;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      drawHeader(
+        "3. İNTİHAL SAVAŞI",
+        "#f43f5e",
+        "Kim Önce Buldu?",
+        "Royal Society mahkemesi ve tarihin en sert bilim kavgası",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // Karşı karşıya gelen portreler
+      const clashP = easeOutCubic(segProgress(t, 26.3, 27.8));
+      const leftX = 110 + clashP * 165;
+      const rightX = W - 110 - clashP * 165;
+
+      drawNewtonPortrait(leftX, 660, 0.96, t, true);
+      drawLeibnizPortrait(rightX, 660, 0.96, t, true);
+
+      // Ortada çakan şimşek / VS patlaması
+      if (clashP > 0.8) {
+        const pulse = 1 + Math.sin(t * 14) * 0.08;
+        ctx.save();
+        ctx.translate(W / 2, 650);
+        ctx.scale(pulse, pulse);
+
+        ctx.fillStyle = "#f43f5e";
+        ctx.shadowColor = "#f43f5e";
+        ctx.shadowBlur = 30;
+        ctx.font = "900 66px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("VS", 0, 22);
+        ctx.restore();
+      }
+
+      // Mahkeme Kararı ve Sonuç Kartı
+      const verdictP = easeOutCubic(segProgress(t, 29.5, 32.0));
+      if (verdictP > 0) {
+        ctx.save();
+        ctx.globalAlpha = fade * verdictP;
+        ctx.fillStyle = "rgba(30, 15, 25, 0.9)";
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 3.5;
+        roundRect(ctx, 85, 880, W - 170, 510, 30, true, true);
+
+        ctx.fillStyle = "#fb7185";
+        ctx.font = "800 32px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ROYAL SOCIETY RAPORU (1712)", W / 2, 950);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "600 32px -apple-system, sans-serif";
+        wrapTextCenter(
+          ctx,
+          "Komisyon Leibniz'i 'intihal' ile suçladı. Raporu gizlice yazan kişi ise bizzat Newton'dı!",
+          W / 2,
+          1020,
+          W - 240,
+          44
+        );
+
+        // Kazanan notasyon vurgusu
+        const winP = easeOutCubic(segProgress(t, 33.0, 35.0));
+        if (winP > 0) {
+          ctx.globalAlpha = fade * winP;
+          ctx.fillStyle = "rgba(52, 211, 153, 0.16)";
+          ctx.strokeStyle = "#34d399";
+          roundRect(ctx, 130, 1185, W - 260, 165, 22, true, true);
+
+          ctx.fillStyle = "#34d399";
+          ctx.font = "800 34px -apple-system, sans-serif";
+          ctx.fillText("AMA BUGÜN KULLANDIĞIMIZ DİL:", W / 2, 1245);
+          ctx.font = "900 48px Georgia, serif";
+          ctx.fillText("Leibniz'in  dy/dx  ve  ∫  Sembolleri!", W / 2, 1315);
+        }
+        ctx.restore();
+      }
+
+      drawBottomCard(
+        "Unvanı Newton aldı ama matematiğin evrensel dilini Leibniz kazandı!",
+        "#f43f5e",
+        fade
+      );
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // =========================================================
+    // SAHNE 4: GÖRSEL İSPAT - KİRİŞTEN TEĞETE (38 - 55 sn)
+    // =========================================================
+    function renderScene4(t) {
+      const p = segProgress(t, 38, 55);
+      const fade = p < 0.06 ? p / 0.06 : 1;
+
+      drawHeader(
+        "4. TÜREVİN GÖRSEL SIRRI",
+        "#34d399",
+        "Kirişten Teğete",
+        "İki nokta arasındaki ortalama hız, mesafe sıfırlanınca anlık hıza dönüşür",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // Kirişten teğete kayma ilerlemesi (40 sn -> 49 sn)
+      const slideP = easeInOut(segProgress(t, 40.0, 49.0));
+      const isTangent = slideP > 0.96;
+
+      // Teğet anında kameranın P noktasına yumuşak zoom yapması
+      const zoomP = easeOutCubic(segProgress(t, 45.0, 51.0));
+      const scale = 1 + zoomP * 0.25;
+
+      const ox = 240;
+      const oy = 1230;
+      const unit = 135;
+
+      // Fonksiyon: f(x) = 0.28 * x^2 + 0.6
+      const f = (x) => 0.28 * x * x + 0.6;
+      const df = (x) => 0.56 * x;
+
+      const x1 = 1.6;
+      const y1 = f(x1);
+      const dx = 2.3 * (1 - slideP); // 2.3'ten 0'a iner
+      const x2 = x1 + dx;
+      const y2 = f(x2);
+
+      // Eğim hesabı
+      const slope = dx > 0.001 ? (y2 - y1) / dx : df(x1);
+
+      const px1 = ox + x1 * unit;
+      const py1 = oy - y1 * unit;
+      const px2 = ox + x2 * unit;
+      const py2 = oy - y2 * unit;
+
+      ctx.save();
+      ctx.translate(px1, py1);
+      ctx.scale(scale, scale);
+      ctx.translate(-px1, -py1);
+
+      // Eksenler
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(130, oy);
+      ctx.lineTo(950, oy);
+      ctx.moveTo(ox, 1310);
+      ctx.lineTo(ox, 500);
+      ctx.stroke();
+
+      // Eğri f(x)
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      for (let x = 0.1; x <= 4.5; x += 0.05) {
+        const cx = ox + x * unit;
+        const cy = oy - f(x) * unit;
+        if (x === 0.1) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+
+      // Δx ve Δy dik üçgeni (kiriş aşamasındayken görünür)
+      if (!isTangent && dx > 0.08) {
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+        ctx.setLineDash([10, 10]);
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(px1, py1);
+        ctx.lineTo(px2, py1);
+        ctx.lineTo(px2, py2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "700 30px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Δx", (px1 + px2) / 2, py1 + 38);
+        ctx.fillText("Δy", px2 + 34, (py1 + py2) / 2);
+      }
+
+      // Kiriş / Teğet Doğrusu
+      const lineStartX = 0.2;
+      const lineEndX = 4.4;
+      const ly1 = y1 + slope * (lineStartX - x1);
+      const ly2 = y1 + slope * (lineEndX - x1);
+
+      ctx.strokeStyle = isTangent ? "#34d399" : "#fbbf24";
+      ctx.shadowColor = isTangent ? "#34d399" : "transparent";
+      ctx.shadowBlur = isTangent ? 25 : 0;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(ox + lineStartX * unit, oy - ly1 * unit);
+      ctx.lineTo(ox + lineEndX * unit, oy - ly2 * unit);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Teğet oluştuğu an enerji halkası
+      if (isTangent) {
+        const ring = ((t - 48.5) * 45) % 60;
+        ctx.strokeStyle = `rgba(52, 211, 153, ${1 - ring / 60})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(px1, py1, 16 + ring, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // P Noktası (Sabit)
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(px1, py1, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 32px -apple-system, sans-serif";
+      ctx.fillText("P", px1 - 30, py1 - 18);
+
+      // Q Noktası (Kayan)
+      if (!isTangent) {
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(px2, py2, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText("Q", px2 - 28, py2 - 20);
+      }
+
+      ctx.restore();
+
+      // Üst Canlı Formül Paneli
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.strokeStyle = isTangent ? "#34d399" : "#fbbf24";
+      ctx.lineWidth = 3.5;
+      roundRect(ctx, 130, 440, W - 260, 145, 26, true, true);
+
+      ctx.textAlign = "center";
+      if (!isTangent) {
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "800 34px -apple-system, sans-serif";
+        ctx.fillText(`KİRİŞ EĞİMİ (Ortalama Hız) • Δx = ${dx.toFixed(2)}`, W / 2, 495);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 38px Georgia, serif";
+        ctx.fillText(`m = Δy / Δx = ${slope.toFixed(2)}`, W / 2, 552);
+      } else {
+        ctx.fillStyle = "#34d399";
+        ctx.font = "900 36px -apple-system, sans-serif";
+        ctx.fillText("TEĞET EĞİMİ (Anlık Hız) • Δx → 0", W / 2, 495);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 42px Georgia, serif";
+        ctx.fillText("f'(x) = lim (Δy / Δx) = dy / dx", W / 2, 554);
+      }
+
+      drawBottomCard(
+        "Türev, Zenon'un 2000 yıllık paradoksunu çözdü: Anlık değişim artık ölçülebiliyordu!",
+        "#34d399",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // Yardımcı Çizim Fonksiyonları
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    function wrapTextCenter(ctx, text, cx, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), cx, y);
+          line = words[n] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), cx, y);
+    }
+
+    function renderCountdown() {
+      drawAtmosphere(0, "greece");
+      ctx.fillStyle = "rgba(5, 7, 14, 0.72)";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 38px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("KAYIT BAŞLIYOR...", W / 2, H / 2 - 140);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "900 220px -apple-system, sans-serif";
+      ctx.fillText(Math.ceil(countdownVal), W / 2, H / 2 + 70);
+    }
+
+    function loop(now) {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      if (state === "countdown") {
+        countdownVal -= dt;
+        renderCountdown();
+        if (countdownVal <= 0) {
+          state = "playing";
+          elapsed = 0;
+        }
+      } else if (state === "playing") {
+        elapsed += dt;
+
+        let theme = "greece";
+        if (elapsed >= 13 && elapsed < 26) theme = "baroque";
+        else if (elapsed >= 26 && elapsed < 38) theme = "clash";
+        else if (elapsed >= 38) theme = "geometry";
+
+        drawAtmosphere(elapsed, theme);
+
+        if (elapsed < 13) renderScene1(elapsed);
+        else if (elapsed < 26) renderScene2(elapsed);
+        else if (elapsed < 38) renderScene3(elapsed);
+        else if (elapsed <= TOTAL_DURATION) renderScene4(elapsed);
+        else {
+          state = "finished";
+          overlay.classList.remove("hidden");
+          startBtn.textContent = "↻ Tekrar Oynat";
+        }
+      } else if (state === "idle") {
+        drawAtmosphere(0, "greece");
+        renderScene1(4.5);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    startBtn.addEventListener("click", () => {
+      overlay.classList.add("hidden");
+      countdownVal = 3.0;
+      state = "countdown";
+    });
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
