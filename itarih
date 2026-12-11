@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Karmaşık Sayıların Gizli Tarihi - Shorts</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      background-color: #05070d;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    #wrapper {
+      position: relative;
+      height: 100vh;
+      aspect-ratio: 9 / 16;
+      max-width: 100vw;
+      background: #080c17;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 12, 23, 0.88);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px;
+      text-align: center;
+      z-index: 10;
+      transition: opacity 0.3s ease;
+    }
+    #overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid #f43f5e;
+      color: #fb7185;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      color: #f8fafc;
+      font-size: 26px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+    p {
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 28px;
+      max-width: 300px;
+    }
+    button {
+      background: linear-gradient(135deg, #f43f5e, #9333ea);
+      color: #fff;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(244, 63, 94, 0.4);
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <div id="wrapper">
+    <canvas id="stage" width="1080" height="1920"></canvas>
+    <div id="overlay">
+      <div class="badge">9:16 SHORTS MODU • 58 SN</div>
+      <h1>Hayali Sayıların Gerçek Hikâyesi</h1>
+      <p>Başlat'a bastığında 3 saniyelik geri sayım başlar ve arayüz gizlenir. iPad ekran kaydını başlatıp kaydedebilirsin.</p>
+      <button id="startBtn">▶ Animasyonu Başlat</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const overlay = document.getElementById("overlay");
+    const startBtn = document.getElementById("startBtn");
+
+    const W = 1080;
+    const H = 1920;
+    const TOTAL_DURATION = 58.0;
+
+    let state = "idle"; // idle | countdown | playing | finished
+    let countdownVal = 3.0;
+    let elapsed = 0;
+    let lastTime = 0;
+
+    function clamp(v, min = 0, max = 1) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function easeOutCubic(t) {
+      t = clamp(t);
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOut(t) {
+      t = clamp(t);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function segProgress(t, start, end) {
+      return clamp((t - start) / (end - start));
+    }
+
+    function drawBackground(t) {
+      ctx.fillStyle = "#080c17";
+      ctx.fillRect(0, 0, W, H);
+
+      // İnce hareketli ızgara
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+      ctx.lineWidth = 2;
+      const step = 90;
+      const offset = (t * 14) % step;
+      for (let x = offset; x < W; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = offset; y < H; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      // İlerleme çubuğu
+      const pct = clamp(t / TOTAL_DURATION);
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillRect(60, 56, W - 120, 8);
+      ctx.fillStyle = "#fb7185";
+      ctx.fillRect(60, 56, (W - 120) * pct, 8);
+    }
+
+    function drawHeader(tag, tagColor, title, subtitle, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+      ctx.strokeStyle = tagColor;
+      ctx.lineWidth = 2;
+      roundRect(ctx, 90, 125, 440, 56, 28, true, true);
+
+      ctx.fillStyle = tagColor;
+      ctx.font = "700 26px -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(tag, 122, 162);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 60px -apple-system, sans-serif";
+      ctx.fillText(title, 90, 270);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 34px -apple-system, sans-serif";
+      wrapText(ctx, subtitle, 90, 335, W - 180, 46);
+
+      ctx.restore();
+    }
+
+    function drawBottomCard(text, accentColor, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 3;
+      roundRect(ctx, 80, 1520, W - 160, 230, 32, true, true);
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "600 36px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      wrapTextCenter(ctx, text, W / 2, 1600, W - 240, 50);
+      ctx.restore();
+    }
+
+    // SAHNE 1: LİSE YANILGISI (0 - 11 sn)
+    function renderScene1(t) {
+      const p = segProgress(t, 0, 11);
+      const fade = p < 0.08 ? p / 0.08 : p > 0.92 ? (1 - p) / 0.08 : 1;
+
+      drawHeader(
+        "1. BÜYÜK YANILGI",
+        "#38bdf8",
+        "Sanal Sayı (i)",
+        "Lisede öğrendiğimiz meşhur denklem aslında hikâyenin başlangıcı değildi",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // Denklem Kartı
+      const cardP = easeOutCubic(segProgress(t, 0.5, 2.5));
+      ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 110, 500, W - 220, 430, 32, true, true);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 76px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("x² + 1 = 0", W / 2, 630);
+
+      const step2 = easeOutCubic(segProgress(t, 2.2, 4.2));
+      if (step2 > 0) {
+        ctx.globalAlpha = fade * step2;
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "700 44px -apple-system, sans-serif";
+        ctx.fillText("↓", W / 2, 710);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "800 72px Georgia, serif";
+        ctx.fillText("x = √-1 = i", W / 2, 815);
+      }
+
+      // Üzerine inen "YANLIŞ BİLİNEN" damgası
+      const stampP = easeOutCubic(segProgress(t, 5.5, 7.2));
+      if (stampP > 0) {
+        ctx.save();
+        ctx.translate(W / 2, 1170);
+        const scale = 1.6 - 0.6 * stampP;
+        ctx.scale(scale, scale);
+        ctx.rotate(-0.08);
+        ctx.globalAlpha = fade * stampP;
+
+        ctx.fillStyle = "rgba(244, 63, 94, 0.16)";
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 6;
+        roundRect(ctx, -360, -85, 720, 170, 24, true, true);
+
+        ctx.fillStyle = "#fb7185";
+        ctx.font = "900 48px -apple-system, sans-serif";
+        ctx.fillText("BURADAN DOĞMADI!", 0, 16);
+        ctx.restore();
+      }
+
+      drawBottomCard(
+        "Eski matematikçiler x² + 1 = 0 için 'çözüm yok' deyip geçiyordu. Onları mecbur bırakan şey kübik denklemlerdi!",
+        "#38bdf8",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // SAHNE 2: İTALYAN MATEMATİK DÜELLOSU (11 - 24 sn)
+    function renderScene2(t) {
+      const p = segProgress(t, 11, 24);
+      const fade = p < 0.08 ? p / 0.08 : p > 0.92 ? (1 - p) / 0.08 : 1;
+
+      drawHeader(
+        "2. 1535 • İTALYA DÜELLOSU",
+        "#fbbf24",
+        "Kübik Denklem Krizi",
+        "Rönesans İtalya'sında matematikçiler meydanlarda denklem düellosu yapıyordu",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // Tartaglia vs Cardano
+      const p1 = easeOutCubic(segProgress(t, 11.5, 13.5));
+      ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 90, 470, 410, 170, 24, true, true);
+      roundRect(ctx, 580, 470, 410, 170, 24, true, true);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 34px -apple-system, sans-serif";
+      ctx.fillText("Tartaglia", 295, 540);
+      ctx.fillText("Cardano", 785, 540);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 28px -apple-system, sans-serif";
+      ctx.fillText("Gizli Formülü Buldu", 295, 595);
+      ctx.fillText("1545'te Yayınladı", 785, 595);
+
+      ctx.fillStyle = "#f43f5e";
+      ctx.font = "900 38px -apple-system, sans-serif";
+      ctx.fillText("VS", W / 2, 568);
+
+      // Kübik Denklem ve Gerçek Kök
+      const eqP = easeOutCubic(segProgress(t, 14.0, 16.5));
+      ctx.globalAlpha = fade * eqP;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.strokeStyle = "#34d399";
+      roundRect(ctx, 90, 690, W - 180, 230, 28, true, true);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 54px Georgia, serif";
+      ctx.fillText("x³ = 15x + 4", W / 2, 775);
+
+      ctx.fillStyle = "#34d399";
+      ctx.font = "700 38px -apple-system, sans-serif";
+      ctx.fillText("Gerçek Cevap Açıkça:  x = 4  (64 = 60 + 4)", W / 2, 865);
+
+      // Cardano'nun Formülündeki Kabus
+      const cabusP = easeOutCubic(segProgress(t, 17.5, 20.0));
+      ctx.globalAlpha = fade * cabusP;
+      ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 4;
+      roundRect(ctx, 90, 970, W - 180, 440, 28, true, true);
+
+      ctx.fillStyle = "#fb7185";
+      ctx.font = "700 32px -apple-system, sans-serif";
+      ctx.fillText("AMA CARDANO'NUN FORMÜLÜ ŞUNU VERDİ:", W / 2, 1045);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 42px Georgia, serif";
+      ctx.fillText("x = ∛(2 + √-121) + ∛(2 - √-121)", W / 2, 1150);
+
+      // Yanıp sönen √-121 vurgusu
+      const pulse = 1 + Math.sin(t * 7) * 0.06;
+      ctx.save();
+      ctx.translate(W / 2, 1300);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = "#f43f5e";
+      ctx.font = "900 74px Georgia, serif";
+      ctx.fillText("√-121  ?!", 0, 15);
+      ctx.restore();
+
+      drawBottomCard(
+        "Cevabı 4 olan bir denklemde bile formül negatif kök üretiyordu. Kök eksi bir artık görmezden gelinemezdi!",
+        "#fbbf24",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // SAHNE 3: BOMBELLİ'NİN ÇÖZÜMÜ (24 - 36 sn)
+    function renderScene3(t) {
+      const p = segProgress(t, 24, 36);
+      const fade = p < 0.08 ? p / 0.08 : p > 0.92 ? (1 - p) / 0.08 : 1;
+
+      drawHeader(
+        "3. 1572 • BOMBELLİ'NİN HAMLESİ",
+        "#a855f7",
+        "Sanalı Kabul Etmek",
+        "Rafael Bombelli, √-1'i normal bir sayı gibi işleme sokmaya cesaret etti",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      const splitP = easeOutCubic(segProgress(t, 25.0, 28.0));
+      const cancelP = easeInOut(segProgress(t, 29.0, 32.5));
+
+      // Üst Kutu 1: 2 + i
+      ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 4;
+      roundRect(ctx, 130, 520, W - 260, 170, 28, true, true);
+
+      ctx.font = "800 58px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText("∛(2 + 11i)   =   2", 420, 625);
+      ctx.fillStyle = cancelP > 0.5 ? "rgba(56, 189, 248, 0.35)" : "#38bdf8";
+      ctx.fillText("+ i", 755, 625);
+
+      // Alt Kutu 2: 2 - i
+      ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+      ctx.strokeStyle = "#fb7185";
+      roundRect(ctx, 130, 740, W - 260, 170, 28, true, true);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText("∛(2 - 11i)   =   2", 420, 845);
+      ctx.fillStyle = cancelP > 0.5 ? "rgba(251, 113, 133, 0.35)" : "#fb7185";
+      ctx.fillText("- i", 755, 845);
+
+      // +i ve -i sadeleşme çizgisi
+      if (cancelP > 0) {
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(690, 575);
+        ctx.lineTo(690 + 130 * cancelP, 575 + 290 * cancelP);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "700 32px -apple-system, sans-serif";
+        ctx.fillText("Sanal kısımlar birbirini götürür!", W / 2, 990);
+      }
+
+      // Sonuç: x = 2 + 2 = 4
+      const resP = easeOutCubic(segProgress(t, 31.5, 34.0));
+      if (resP > 0) {
+        ctx.save();
+        ctx.globalAlpha = fade * resP;
+        ctx.fillStyle = "rgba(52, 211, 153, 0.16)";
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 4;
+        roundRect(ctx, 180, 1060, W - 360, 240, 32, true, true);
+
+        ctx.fillStyle = "#34d399";
+        ctx.font = "900 84px Georgia, serif";
+        ctx.fillText("x = 2 + 2 = 4", W / 2, 1205);
+        ctx.restore();
+      }
+
+      drawBottomCard(
+        "Hayali sayılar üzerinden geçerek gerçek dünyanın doğru sonucuna ilk kez ulaşıldı!",
+        "#a855f7",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // SAHNE 4: GEOMETRİK İSPAT - 90 DERECE DÖNÜŞ (36 - 48 sn)
+    function renderScene4(t) {
+      const p = segProgress(t, 36, 48);
+      const fade = p < 0.08 ? p / 0.08 : p > 0.92 ? (1 - p) / 0.08 : 1;
+
+      drawHeader(
+        "4. GEOMETRİK İSPAT",
+        "#34d399",
+        "Neden i² = -1 Eder?",
+        "Gauss ve Argand düzleminde 'i' ile çarpmak 90° döndürmektir",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      const cx = W / 2;
+      const cy = 960;
+      const R = 310;
+
+      // Birim çember ve eksenler
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Eksen çizgileri
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.5)";
+      ctx.beginPath();
+      ctx.moveTo(cx - R - 80, cy);
+      ctx.lineTo(cx + R + 80, cy);
+      ctx.moveTo(cx, cy - R - 80);
+      ctx.lineTo(cx, cy + R + 80);
+      ctx.stroke();
+
+      // Eksen etiketleri
+      ctx.font = "700 32px -apple-system, sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      ctx.textAlign = "center";
+      ctx.fillText("Reel Eksen", cx + R + 10, cy + 55);
+      ctx.fillText("Sanal Eksen", cx, cy - R - 105);
+
+      // Nokta etiketleri
+      ctx.font = "800 42px Georgia, serif";
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText("+1", cx + R + 45, cy - 20);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillText("+i", cx + 40, cy - R - 25);
+      ctx.fillStyle = "#f43f5e";
+      ctx.fillText("-1", cx - R - 45, cy - 20);
+
+      // Açı animasyonu: 0 -> 90 (37-41sn), 90 -> 180 (42-46sn)
+      const rot1 = easeInOut(segProgress(t, 37.5, 40.5));
+      const rot2 = easeInOut(segProgress(t, 42.0, 45.0));
+      const angle = (rot1 * 90 + rot2 * 90) * (Math.PI / 180);
+
+      // Taranan yay alanı
+      if (angle > 0) {
+        ctx.fillStyle = "rgba(52, 211, 153, 0.14)";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R * 0.65, 0, -angle, true);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Dönen Vektör
+      const vx = cx + R * Math.cos(angle);
+      const vy = cy - R * Math.sin(angle);
+      drawArrow(cx, cy, vx, vy, "#34d399", 8);
+
+      ctx.fillStyle = "#34d399";
+      ctx.beginPath();
+      ctx.arc(vx, vy, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Adım açıklaması
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 42px -apple-system, sans-serif";
+      if (rot2 < 0.1) {
+        ctx.fillText("1 × i = i   (90° Dönüş)", cx, 1410);
+      } else {
+        ctx.fillStyle = "#f43f5e";
+        ctx.fillText("i × i = i² = -1   (180° Dönüş)", cx, 1410);
+      }
+
+      drawBottomCard(
+        "Sayı doğrusunda 1'den -1'e geçmenin yolu sadece eksiyle çarpmak değil, iki kez 90° dönmektir!",
+        "#34d399",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // SAHNE 5: TAM TUR VE FİNAL (48 - 58 sn)
+    function renderScene5(t) {
+      const p = segProgress(t, 48, 58);
+      const fade = p < 0.08 ? p / 0.08 : 1;
+
+      drawHeader(
+        "5. SONSUZ DÖNGÜ",
+        "#38bdf8",
+        "Dört Adımda Tam Tur",
+        "Hayali sanılan bu sayı modern fiziğin ve mühendisliğin kalbi oldu",
+        fade
+      );
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      const cx = W / 2;
+      const cy = 830;
+      const R = 240;
+
+      // Tam çember
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Dönen sürekli vektör
+      const spin = (t - 48) * 2.2;
+      const vx = cx + R * Math.cos(spin);
+      const vy = cy - R * Math.sin(spin);
+      drawArrow(cx, cy, vx, vy, "#fbbf24", 7);
+
+      // 4 Köşe Noktası
+      const pts = [
+        { label: "1", x: cx + R + 45, y: cy + 12, color: "#38bdf8" },
+        { label: "i", x: cx, y: cy - R - 30, color: "#fbbf24" },
+        { label: "-1", x: cx - R - 50, y: cy + 12, color: "#f43f5e" },
+        { label: "-i", x: cx, y: cy + R + 55, color: "#a855f7" }
+      ];
+
+      pts.forEach(pt => {
+        ctx.fillStyle = pt.color;
+        ctx.font = "900 46px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pt.label, pt.x, pt.y);
+      });
+
+      // Alt kuvvet tablosu
+      ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 110, 1180, W - 220, 250, 28, true, true);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 42px Georgia, serif";
+      ctx.fillText("i¹ = i        •        i² = -1", W / 2, 1275);
+      ctx.fillStyle = "#34d399";
+      ctx.fillText("i³ = -i       •        i⁴ = 1", W / 2, 1365);
+
+      drawBottomCard(
+        "Elektrik devrelerinden kuantum mekaniğine kadar evrenin dalgaları karmaşık sayılarla yazılır!",
+        "#38bdf8",
+        fade
+      );
+      ctx.restore();
+    }
+
+    // Yardımcı Çizim Fonksiyonları
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, width) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const head = 20;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    function wrapTextCenter(ctx, text, cx, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), cx, y);
+          line = words[n] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), cx, y);
+    }
+
+    function renderCountdown() {
+      drawBackground(0);
+      ctx.fillStyle = "rgba(8, 12, 23, 0.72)";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#fb7185";
+      ctx.font = "800 38px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("KAYIT BAŞLIYOR...", W / 2, H / 2 - 140);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "900 220px -apple-system, sans-serif";
+      ctx.fillText(Math.ceil(countdownVal), W / 2, H / 2 + 70);
+    }
+
+    function loop(now) {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      if (state === "countdown") {
+        countdownVal -= dt;
+        renderCountdown();
+        if (countdownVal <= 0) {
+          state = "playing";
+          elapsed = 0;
+        }
+      } else if (state === "playing") {
+        elapsed += dt;
+        drawBackground(elapsed);
+
+        if (elapsed < 11) renderScene1(elapsed);
+        else if (elapsed < 24) renderScene2(elapsed);
+        else if (elapsed < 36) renderScene3(elapsed);
+        else if (elapsed < 48) renderScene4(elapsed);
+        else if (elapsed <= TOTAL_DURATION) renderScene5(elapsed);
+        else {
+          state = "finished";
+          overlay.classList.remove("hidden");
+          startBtn.textContent = "↻ Tekrar Oynat";
+        }
+      } else if (state === "idle") {
+        drawBackground(0);
+        renderScene1(3.5);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    startBtn.addEventListener("click", () => {
+      overlay.classList.add("hidden");
+      countdownVal = 3.0;
+      state = "countdown";
+    });
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
